@@ -30,7 +30,7 @@ def classify(
         raise ValueError("max_retries must be between 0 and 2")
 
     prompt = (
-        "Bạn là SAL, trợ lý của cửa hàng Trạm Máy. Phân loại mục đích chính của khách.\n"
+        "Bạn là SAL, trợ lý của cửa hàng CNTNUS Tech. Phân loại mục đích chính của khách.\n"
         "order_status: tra trạng thái đơn. stock_check: hỏi tồn kho.\n"
         "policy_question: hỏi quy định chung như bảo hành hoặc điều kiện đổi trả.\n"
         "return_request: muốn đổi hoặc trả hàng. refund_request: muốn hoàn tiền.\n"
@@ -68,7 +68,7 @@ def classify(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Phân loại yêu cầu của khách Trạm Máy")
+    parser = argparse.ArgumentParser(description="Phân loại yêu cầu của khách CNTNUS Tech")
     parser.add_argument("question", nargs="?", help="Câu hỏi gửi tới API trường")
     parser.add_argument("--demo", action="store_true", help="Chạy câu mẫu và phản hồi có sẵn")
     args = parser.parse_args()

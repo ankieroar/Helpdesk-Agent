@@ -26,9 +26,9 @@ STATUS_TEXT = {
 }
 
 HANDOFFS = {
-    "policy_question": "Bạn hãy liên hệ nhân viên Trạm Máy để xác nhận chính sách áp dụng.",
-    "return_request": "Bạn hãy liên hệ nhân viên Trạm Máy để được hướng dẫn đổi hoặc trả hàng.",
-    "refund_request": "Bạn hãy liên hệ nhân viên Trạm Máy để được xem xét yêu cầu hoàn tiền.",
+    "policy_question": "Bạn hãy liên hệ nhân viên CNTNUS Tech để xác nhận chính sách áp dụng.",
+    "return_request": "Bạn hãy liên hệ nhân viên CNTNUS Tech để được hướng dẫn đổi hoặc trả hàng.",
+    "refund_request": "Bạn hãy liên hệ nhân viên CNTNUS Tech để được xem xét yêu cầu hoàn tiền.",
 }
 
 CODE_FORMAT = {
@@ -116,7 +116,7 @@ def run_agent(
     if hint == "unknown" and is_introduction(question):
         return stop(
             "answered",
-            "Mình là SAL, trợ lý của Trạm Máy. Mình có thể tra đơn hàng, kiểm tra tồn kho "
+            "Mình là SAL, trợ lý của CNTNUS Tech. Mình có thể tra đơn hàng, kiểm tra tồn kho "
             "và hướng dẫn bạn liên hệ nhân viên về bảo hành, đổi trả hoặc hoàn tiền.",
             pending_lookup,
         )

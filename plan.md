@@ -1,8 +1,8 @@
-# SAL · Kế hoạch Helpdesk Agent cho Trạm Máy (bản nhóm 4 người)
+# SAL · Kế hoạch Helpdesk Agent cho CNTNUS Tech (bản nhóm 4 người)
 
 **4 thành viên · 7 ngày kể từ Buổi 5 · Python 3.12 · Pydantic · LangChain Core (RAG) · LangGraph (duyệt) · MCP · Web cục bộ**
 
-Giữ doanh nghiệp hư cấu từ PoC: công ty **CNTNUS**, cửa hàng laptop/PC **Trạm Máy**, trợ lý **SAL**. Khách tra đơn, kiểm kho, hỏi chính sách có trích dẫn, đề nghị đổi/hoàn tiền. Nhân viên duyệt trước mọi thao tác có hậu quả. Mọi giao dịch đều giả lập. Deploy để sau khi nộp.
+**CNTNUS Tech** là công ty hư cấu sở hữu hệ thống cửa hàng bán laptop và PC lắp sẵn cho khách học tập, làm việc và chơi game. **SAL** là trợ lý hỗ trợ khách hàng của cửa hàng. Khách tra đơn, kiểm kho, hỏi chính sách có trích dẫn, đề nghị đổi/hoàn tiền. Nhân viên duyệt trước mọi thao tác có hậu quả. Mọi giao dịch đều giả lập. Deploy để sau khi nộp.
 
 - **Nguyên tắc chia việc theo đúng khóa Agentic AI:** Web UI không phải hạng mục bắt buộc trong rubric (đề chấp nhận CLI/notebook), nên **A** (người đã viết sẵn PoC + Web) giữ luôn phần Web để **B, C, D tập trung 100% vào các trụ cột Agentic AI** (Tool/Workflow/MCP, RAG/Skill/Reviewer, Memory/Safety/Audit/Eval). Cả 4 thành viên đều nắm và code trực tiếp các chủ đề cốt lõi của 5 buổi học.
 - Đề gốc: `helpdesk_agent_poc/docs/de_bai_project_1_tuan.pdf` (mục 2–6).

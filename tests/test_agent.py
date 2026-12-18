@@ -21,7 +21,7 @@ class AgentLoopTests(unittest.TestCase):
         chat = Mock()
         result = run_agent("bạn là ai", chat)
         self.assertEqual((result.stop_reason, result.steps), ("answered", 0))
-        self.assertIn("SAL, trợ lý của Trạm Máy", result.answer)
+        self.assertIn("SAL, trợ lý của CNTNUS Tech", result.answer)
         chat.assert_not_called()
 
     def test_uses_known_intent_when_model_returns_unknown(self):

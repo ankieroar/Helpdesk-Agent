@@ -1,6 +1,6 @@
-# SAL · Helpdesk Agent của Trạm Máy
+# SAL · Helpdesk Agent của CNTNUS Tech
 
-**CNTNUS** là công ty hư cấu sở hữu **Trạm Máy**, cửa hàng bán laptop và PC lắp sẵn cho khách học tập, làm việc và chơi game. **SAL** là trợ lý hỗ trợ khách hàng của cửa hàng. Mã đơn và mã sản phẩm dưới đây là ví dụ giả lập.
+**CNTNUS Tech** là công ty hư cấu sở hữu hệ thống cửa hàng bán laptop và PC lắp sẵn cho khách học tập, làm việc và chơi game. **SAL** là trợ lý hỗ trợ khách hàng của cửa hàng. Mã đơn và mã sản phẩm dưới đây là ví dụ giả lập.
 
 ## Năm loại yêu cầu khách thường gửi
 
@@ -8,7 +8,7 @@
 | --- | --- |
 | Tra trạng thái đơn hàng | Đơn `TM1001` của mình giao đến đâu rồi? |
 | Kiểm tra tồn kho | Laptop mã `LT01` còn mấy chiếc? |
-| Hỏi chính sách bảo hành | Laptop mua ở Trạm Máy được bảo hành bao lâu? |
+| Hỏi chính sách bảo hành | Laptop mua ở CNTNUS Tech được bảo hành bao lâu? |
 | Yêu cầu đổi hoặc trả hàng | Laptop trong đơn `TM1003` bị lỗi màn hình. Mình muốn đổi máy. |
 | Yêu cầu hoàn tiền | Mình muốn xin hoàn tiền cho đơn `TM1003`. |
 

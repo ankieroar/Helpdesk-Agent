@@ -16,13 +16,13 @@ Trace
 
 Câu 2. Laptop LT01 còn bao nhiêu chiếc?
 Phân loại = {"intent": "stock_check", "order_id": null, "phone": null}
-Câu trả lời = Laptop Trạm Máy Gọn 14 (LT01) còn 4 chiếc.
+Câu trả lời = Laptop CNTNUS Tech Gọn 14 (LT01) còn 4 chiếc.
 Lượt model = 3 | Gọi API = 3 | Gọi tool = 1
 Lý do dừng = answered
 Trace
 {"step": 1, "event": "model_call", "phase": "classify"}
 {"step": 2, "event": "model_call", "phase": "lookup"}
-{"step": 2, "event": "tool_result", "tool": "check_stock", "arguments": {"sku": "LT01"}, "result": {"ok": true, "data": {"sku": "LT01", "name": "Laptop Trạm Máy Gọn 14", "quantity": 4}}}
+{"step": 2, "event": "tool_result", "tool": "check_stock", "arguments": {"sku": "LT01"}, "result": {"ok": true, "data": {"sku": "LT01", "name": "Laptop CNTNUS Tech Gọn 14", "quantity": 4}}}
 {"step": 3, "event": "model_call", "phase": "lookup"}
 {"step": 3, "event": "stop", "stop_reason": "answered"}
 

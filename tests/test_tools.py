@@ -22,7 +22,7 @@ class LookupTests(unittest.TestCase):
     def test_checks_in_stock_and_sold_out_items(self):
         self.assertEqual(tools.check_stock(" lt01 "), {
             "ok": True,
-            "data": {"sku": "LT01", "name": "Laptop Trạm Máy Gọn 14", "quantity": 4},
+            "data": {"sku": "LT01", "name": "Laptop CNTNUS Tech Gọn 14", "quantity": 4},
         })
         sold_out = tools.check_stock("LT02")
         self.assertTrue(sold_out["ok"])
