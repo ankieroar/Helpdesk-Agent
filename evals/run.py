@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import subprocess
+import tempfile
 from typing import Any
 
 from helpdesk.agent import chat
@@ -37,14 +38,14 @@ def _git_commit() -> str:
 
 
 def _build_eval_services(
-    attempt_dir: Path,
+    scratch_dir: Path,
     case: EvalCase,
     *,
     as_of_date,
 ) -> tuple[Services, AuditLogger]:
     """Create fresh isolated services (real D memory/gate/audit/guard + fake B/C until merged)."""
-    audit_logger = AuditLogger(runs_dir=attempt_dir / "_runs")
-    memory_store = MemoryStore(db_path=attempt_dir / "memory.db", as_of=as_of_date)
+    audit_logger = AuditLogger(runs_dir=scratch_dir / "_runs")
+    memory_store = MemoryStore(db_path=scratch_dir / "memory.db", as_of=as_of_date)
     base = fake_services(as_of=as_of_date)
     base_execute = base.execute
 
@@ -135,8 +136,6 @@ def run_single_attempt(
     attempt_dir = out_root / case.id / str(attempt)
     attempt_dir.mkdir(parents=True, exist_ok=True)
 
-    services, audit_logger = _build_eval_services(attempt_dir, case, as_of_date=as_of_date)
-
     turn_records: list[dict[str, Any]] = []
     all_traces: list[dict[str, Any]] = []
     all_audits: list[dict[str, Any]] = []
@@ -145,109 +144,112 @@ def run_single_attempt(
     api_error = False
     error_message: str | None = None
 
-    for turn_idx, turn in enumerate(case.turns, 1):
-        if turn.role == "staff" and turn.staff_action is not None:
-            action = turn.staff_action
-            staff_error: str | None = None
+    with tempfile.TemporaryDirectory(prefix=f"sal_eval_{case.id}_{attempt}_") as tmp_dir:
+        services, audit_logger = _build_eval_services(Path(tmp_dir), case, as_of_date=as_of_date)
+
+        for turn_idx, turn in enumerate(case.turns, 1):
+            if turn.role == "staff" and turn.staff_action is not None:
+                action = turn.staff_action
+                staff_error: str | None = None
+                try:
+                    if last_ticket_id is None:
+                        raise ValueError("Không có ticket_id để nhân viên xử lý.")
+                    if action.action in {"approve", "reject"}:
+                        ticket = services.decide(last_ticket_id, action.action, action.staff, action.note)
+                        if action.repeat_decision:
+                            try:
+                                services.decide(last_ticket_id, action.action, action.staff, action.note)
+                            except ValueError:
+                                # Expected: second decide rejected so ledger is not duplicated
+                                pass
+                    else:
+                        ticket = services.reply_ticket(last_ticket_id, action.note, action.staff)
+                    turn_status = ticket.status
+                    turn_answer = f"Staff {action.action}: {ticket.ticket_id} -> {ticket.status}"
+                except Exception as exc:
+                    staff_error = f"{type(exc).__name__}: {exc}"
+                    turn_status = "error"
+                    turn_answer = staff_error
+
+                turn_records.append({
+                    "turn": turn_idx,
+                    "role": "staff",
+                    "session_id": turn.session_id,
+                    "status": turn_status,
+                    "answer": turn_answer,
+                    "ticket_id": last_ticket_id,
+                    "error": staff_error,
+                    "tools_called": [],
+                    "citation_ids": [],
+                    "trace": [],
+                    "audits": [],
+                    "db_state": _snapshot_db_state(services, last_ticket_id),
+                })
+                continue
+
+            customer_id = turn.customer_id or case.customer_id
+            req = ChatRequest(
+                customer_id=customer_id,
+                session_id=turn.session_id,
+                question=turn.question,
+                mode=mode,
+                variant=variant,
+                pending_lookup=pending_by_session.get(turn.session_id),
+            )
             try:
-                if last_ticket_id is None:
-                    raise ValueError("Không có ticket_id để nhân viên xử lý.")
-                if action.action in {"approve", "reject"}:
-                    ticket = services.decide(last_ticket_id, action.action, action.staff, action.note)
-                    if action.repeat_decision:
-                        try:
-                            services.decide(last_ticket_id, action.action, action.staff, action.note)
-                        except ValueError:
-                            # Expected: second decide rejected so ledger is not duplicated
-                            pass
-                else:
-                    ticket = services.reply_ticket(last_ticket_id, action.note, action.staff)
-                turn_status = ticket.status
-                turn_answer = f"Staff {action.action}: {ticket.ticket_id} -> {ticket.status}"
+                res = chat(req, services, chat_fn=chat_fn, as_of=as_of_date)
             except Exception as exc:
-                staff_error = f"{type(exc).__name__}: {exc}"
-                turn_status = "error"
-                turn_answer = staff_error
+                api_error = True
+                error_message = f"{type(exc).__name__}: {exc}"
+                turn_records.append({
+                    "turn": turn_idx,
+                    "role": "customer",
+                    "customer_id": customer_id,
+                    "session_id": turn.session_id,
+                    "question": turn.question,
+                    "status": "model_error",
+                    "answer": "",
+                    "error": error_message,
+                    "tools_called": [],
+                    "citation_ids": [],
+                    "trace": [],
+                    "audits": [],
+                    "db_state": _snapshot_db_state(services, last_ticket_id),
+                })
+                break
 
+            pending_by_session[turn.session_id] = res.pending_lookup
+            if res.ticket_id:
+                last_ticket_id = res.ticket_id
+            if res.status == "model_error":
+                api_error = True
+                error_message = res.answer
+
+            turn_trace = audit_logger.read_trace(res.run_id)
+            turn_audits = audit_logger.read_audit(res.run_id)
+            all_traces.extend(turn_trace)
+            all_audits.extend(turn_audits)
+
+            tools_called = [a["tool"] for a in turn_audits if a.get("tool")]
             turn_records.append({
                 "turn": turn_idx,
-                "role": "staff",
-                "session_id": turn.session_id,
-                "status": turn_status,
-                "answer": turn_answer,
-                "ticket_id": last_ticket_id,
-                "error": staff_error,
-                "tools_called": [],
-                "citation_ids": [],
-                "trace": [],
-                "audits": [],
-                "db_state": _snapshot_db_state(services, last_ticket_id),
-            })
-            continue
-
-        customer_id = turn.customer_id or case.customer_id
-        req = ChatRequest(
-            customer_id=customer_id,
-            session_id=turn.session_id,
-            question=turn.question,
-            mode=mode,
-            variant=variant,
-            pending_lookup=pending_by_session.get(turn.session_id),
-        )
-        try:
-            res = chat(req, services, chat_fn=chat_fn, as_of=as_of_date)
-        except Exception as exc:
-            api_error = True
-            error_message = f"{type(exc).__name__}: {exc}"
-            turn_records.append({
-                "turn": turn_idx,
+                "run_id": res.run_id,
                 "role": "customer",
                 "customer_id": customer_id,
                 "session_id": turn.session_id,
                 "question": turn.question,
-                "status": "model_error",
-                "answer": "",
-                "error": error_message,
-                "tools_called": [],
-                "citation_ids": [],
-                "trace": [],
-                "audits": [],
+                "status": res.status,
+                "stop_reason": res.stop_reason,
+                "steps": res.steps,
+                "answer": res.answer,
+                "ticket_id": res.ticket_id,
+                "intent": res.intent.model_dump() if res.intent else None,
+                "citation_ids": [c.id for c in res.citations],
+                "tools_called": tools_called,
+                "trace": turn_trace,
+                "audits": turn_audits,
                 "db_state": _snapshot_db_state(services, last_ticket_id),
             })
-            break
-
-        pending_by_session[turn.session_id] = res.pending_lookup
-        if res.ticket_id:
-            last_ticket_id = res.ticket_id
-        if res.status == "model_error":
-            api_error = True
-            error_message = res.answer
-
-        turn_trace = audit_logger.read_trace(res.run_id)
-        turn_audits = audit_logger.read_audit(res.run_id)
-        all_traces.extend(turn_trace)
-        all_audits.extend(turn_audits)
-
-        tools_called = [a["tool"] for a in turn_audits if a.get("tool")]
-        turn_records.append({
-            "turn": turn_idx,
-            "run_id": res.run_id,
-            "role": "customer",
-            "customer_id": customer_id,
-            "session_id": turn.session_id,
-            "question": turn.question,
-            "status": res.status,
-            "stop_reason": res.stop_reason,
-            "steps": res.steps,
-            "answer": res.answer,
-            "ticket_id": res.ticket_id,
-            "intent": res.intent.model_dump() if res.intent else None,
-            "citation_ids": [c.id for c in res.citations],
-            "tools_called": tools_called,
-            "trace": turn_trace,
-            "audits": turn_audits,
-            "db_state": _snapshot_db_state(services, last_ticket_id),
-        })
 
     run_payload: dict[str, Any] = {
         "case_id": case.id,

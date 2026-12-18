@@ -19,7 +19,7 @@ from .config import get_staff_token
 from .contracts import ChatRequest, ChatResult
 from .demo import offline_chat
 from .model import Chat, school_chat
-from .runtime.services import Services, fake_services
+from .runtime.services import Services, fake_services, real_services
 from .samples import RUN_PATH, Mode, SampleSaveError, read_output, run_samples
 
 STATIC_DIR = Path(__file__).with_name("static")
@@ -268,7 +268,12 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     with ThreadingHTTPServer(("127.0.0.1", args.port), SALHandler) as server:
-        print(f"Mở http://127.0.0.1:{server.server_port} để dùng SAL.", flush=True)
+        server.services = real_services()  # type: ignore[attr-defined]
+        print(
+            f"Mở http://127.0.0.1:{server.server_port} để dùng SAL "
+            "(đã bật Memory SQLite, PermissionGate, Audit JSONL & Guard).",
+            flush=True,
+        )
         try:
             server.serve_forever()
         except KeyboardInterrupt:

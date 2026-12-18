@@ -145,6 +145,16 @@ class PermissionGateTests(unittest.TestCase):
         self.assertEqual(w_no_approver.error, "FORBIDDEN")
         self.assertEqual(len(self.committed), 0)
 
+        # Workflow with mismatched ticket_id between args and ctx must be blocked
+        w_mismatch = self.gate.execute(
+            "commit_refund",
+            payload,
+            self._ctx(role="workflow", approved_by="staff-lan", ticket_id="T999", intent=None),
+        )
+        self.assertFalse(w_mismatch.ok)
+        self.assertEqual(w_mismatch.error, "FORBIDDEN")
+        self.assertEqual(len(self.committed), 0)
+
         # Workflow with valid approved_by + ticket_id succeeds
         w_ok = self.gate.execute(
             "commit_refund",
@@ -156,7 +166,7 @@ class PermissionGateTests(unittest.TestCase):
         self.assertEqual(self.committed[0]["approved_by"], "staff-lan")
 
         entries = self.audit.read_audit("run-gate-1")
-        self.assertEqual(len(entries), 4)
+        self.assertEqual(len(entries), 5)
         self.assertEqual(entries[-1]["decision"], "approved_and_executed")
         self.assertEqual(entries[-1]["approved_by"], "staff-lan")
 

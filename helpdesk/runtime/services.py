@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
+from pathlib import Path
 import re
 from typing import Any, Literal
 
@@ -282,9 +283,9 @@ def fake_services(*, as_of: date = AS_OF) -> Services:
 
     def recall(customer_id: str, query: str, k: int = 3) -> list[Fact]:
         bucket = state.facts.get(customer_id, [])
-        if not bucket:
+        if not bucket or k <= 0:
             return []
-        return bucket[-k:]
+        return list(reversed(bucket[-k:]))
 
     def search_policy(query: str, k: int = 3) -> list[Chunk]:
         norm = normalize(query)
@@ -485,3 +486,45 @@ def fake_services(*, as_of: date = AS_OF) -> Services:
         log_audit=log_audit,
         state=state,
     )
+
+
+def real_services(
+    *,
+    as_of: date = AS_OF,
+    memory_db: Path | None = None,
+    runs_dir: Path | None = None,
+) -> Services:
+    """Build Services wired with real D modules (Memory, Gate, Audit, Guard) + fake B/C until merged (A2.4)."""
+    from ..memory import MemoryStore
+    from .audit import AuditLogger
+    from .gate import PermissionGate
+    from .guard import check_user_guard, wrap_untrusted
+
+    base = fake_services(as_of=as_of)
+    base_execute = base.execute
+    memory_store = MemoryStore(db_path=memory_db, as_of=as_of)
+    audit_logger = AuditLogger(runs_dir=runs_dir)
+    gate = PermissionGate(audit_logger=audit_logger)
+
+    for tool_name in (
+        "track_order",
+        "check_stock",
+        "get_order_detail",
+        "create_ticket",
+        "commit_return",
+        "commit_refund",
+    ):
+        gate.register(
+            tool_name,
+            lambda args, ctx, _name=tool_name: base_execute(_name, args, ctx),
+        )
+
+    base.execute = gate.execute
+    base.remember = memory_store.remember
+    base.recall = memory_store.recall
+    base.extract_facts = memory_store.extract_facts
+    base.wrap_untrusted = wrap_untrusted
+    base.check_user_guard = check_user_guard
+    base.log_trace = audit_logger.log_trace
+    base.log_audit = audit_logger.log_audit
+    return base
