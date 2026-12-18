@@ -14,7 +14,7 @@
         <span class="brand-mark" aria-hidden="true">S</span>
         <div><strong>CNTNUS Tech</strong><span>SAL Helpdesk</span></div>
       </div>
-      <span class="lab-label">Lab Buổi 1</span>
+      <span class="lab-label">Demo 2 vai trò · Cục bộ</span>
     </div>
   </header>
 
@@ -22,7 +22,7 @@
     <div class="intro">
       <div>
         <h1>SAL Helpdesk</h1>
-        <p>Trợ lý tra cứu đơn hàng và tồn kho của CNTNUS Tech.</p>
+        <p>Trợ lý tra cứu đơn hàng, tồn kho, chính sách có trích dẫn và quy trình duyệt của CNTNUS Tech.</p>
       </div>
       <label class="model-picker" for="model-mode">
         Chế độ model
@@ -39,7 +39,11 @@
         <span class="arrow" aria-hidden="true">↗</span>
       </button>
       <button type="button" id="open-chat" aria-pressed="false" aria-controls="chat-panel">
-        <span><strong>Chat với SAL</strong><small>Nhập câu hỏi của bạn</small></span>
+        <span><strong>Chat khách hàng</strong><small>Tra đơn, chính sách, đổi/hoàn</small></span>
+        <span class="arrow" aria-hidden="true">↗</span>
+      </button>
+      <button type="button" id="open-staff" aria-pressed="false" aria-controls="staff-panel">
+        <span><strong>Hàng chờ nhân viên</strong><small>Duyệt phiếu &amp; tiếp nhận hỗ trợ</small></span>
         <span class="arrow" aria-hidden="true">↗</span>
       </button>
     </nav>
@@ -61,20 +65,63 @@
 
       <section class="panel chat-panel" id="chat-panel" aria-labelledby="chat-title" hidden>
         <div class="panel-header">
-          <div><h2 id="chat-title">Chat với SAL</h2><p>Khi SAL hỏi mã, bạn có thể gửi riêng mã ở lượt sau.</p></div>
-          <button class="quiet-button" id="clear-chat" type="button" disabled>Xóa đoạn chat</button>
+          <div>
+            <h2 id="chat-title">Chat với SAL</h2>
+            <p id="session-label">Khách: KH001 · Phiên: s1</p>
+          </div>
+          <div class="header-actions">
+            <select id="customer-id" aria-label="Chọn khách giả lập">
+              <option value="KH001">KH001 (TM1001)</option>
+              <option value="KH002">KH002 (TM1002)</option>
+              <option value="KH003">KH003 (TM1003 · LT02)</option>
+              <option value="KH004">KH004 (TM1004 · Ngày 7)</option>
+              <option value="KH008">KH008 (TM1008 · Ngày 8)</option>
+              <option value="KH014">KH014 (TM1015 · LT01)</option>
+              <option value="KH018">KH018 (TM1020 · 2 SKU)</option>
+            </select>
+            <button class="quiet-button" id="new-session" type="button">Phiên mới</button>
+            <button class="quiet-button" id="clear-chat" type="button" disabled>Xóa đoạn chat</button>
+          </div>
         </div>
         <div class="transcript" id="transcript" role="log" aria-label="Nội dung cuộc chat">
-          <div class="message sal-message"><span>SAL</span><p>Bạn muốn tra đơn hàng hay kiểm tra tồn kho?</p></div>
+          <div class="message sal-message"><span>SAL</span><p>Bạn muốn tra đơn hàng, kiểm tra tồn kho, hỏi chính sách hay yêu cầu đổi trả/hoàn tiền?</p></div>
         </div>
         <form id="chat-form" class="chat-form">
           <label class="question-label" for="question">Câu hỏi của bạn</label>
-          <textarea id="question" rows="2" maxlength="2000" required placeholder="Ví dụ: Đơn TM1001 đang ở đâu?"></textarea>
+          <textarea id="question" rows="2" maxlength="2000" required placeholder="Ví dụ: Đơn TM1001 đang ở đâu? Hoặc: Máy được bảo hành bao lâu?"></textarea>
           <div class="form-controls">
             <label class="tool-toggle"><input type="checkbox" id="use-tools" checked><span>Dùng tool</span></label>
             <button class="send-button" id="send-question" type="submit">Gửi câu hỏi</button>
           </div>
         </form>
+      </section>
+
+      <section class="panel staff-panel" id="staff-panel" aria-labelledby="staff-title" hidden>
+        <div class="panel-header">
+          <div>
+            <h2 id="staff-title">Hàng chờ nhân viên</h2>
+            <p id="staff-status" role="status">Nhập STAFF_TOKEN (từ .env) để tải hàng chờ.</p>
+          </div>
+          <button class="quiet-button" id="refresh-queue" type="button">Tải hàng chờ</button>
+        </div>
+        <div class="staff-auth">
+          <label>
+            Mã xác thực (STAFF_TOKEN)
+            <input type="password" id="staff-token" placeholder="Nhập STAFF_TOKEN">
+          </label>
+          <label>
+            Mã nhân viên
+            <input type="text" id="staff-name" value="NV01" maxlength="64">
+          </label>
+        </div>
+        <div class="queue-section">
+          <h3>Chờ duyệt đổi / hoàn</h3>
+          <div id="approval-list" class="queue-list"><p class="muted">Chưa có phiếu chờ duyệt.</p></div>
+        </div>
+        <div class="queue-section">
+          <h3>Cần hỗ trợ (Handoff)</h3>
+          <div id="support-list" class="queue-list"><p class="muted">Chưa có ca chuyển hỗ trợ.</p></div>
+        </div>
       </section>
 
       <aside class="log-panel" aria-labelledby="log-title">

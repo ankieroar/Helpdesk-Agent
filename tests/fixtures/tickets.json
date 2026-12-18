@@ -1,0 +1,36 @@
+[
+  {
+    "ticket_id": "T001",
+    "kind": "refund",
+    "customer_id": "KH003",
+    "status": "pending_approval",
+    "order_id": "TM1003",
+    "sku": "LT02",
+    "amount_vnd": 12990000,
+    "summary": "Đề xuất hoàn tiền đơn TM1003 (LT02 hết hàng)",
+    "reason": "Khách báo lỗi màn hình, trong 7 ngày từ ngày nhận 2026-12-12.",
+    "citation_ids": ["returns#1", "refunds#1"],
+    "evidence": [{"order_id": "TM1003", "sku": "LT02", "stock": 0}],
+    "staff_reply": null,
+    "decided_by": null,
+    "decision_note": null,
+    "created_at": "2026-12-15T09:00:00Z"
+  },
+  {
+    "ticket_id": "T002",
+    "kind": "support",
+    "customer_id": "KH001",
+    "status": "open",
+    "order_id": null,
+    "sku": null,
+    "amount_vnd": null,
+    "summary": "Chuyển nhân viên kiểm tra chính sách chưa có căn cứ trong tài liệu",
+    "reason": "Không tìm thấy đoạn nguồn phù hợp trong kho chính sách.",
+    "citation_ids": [],
+    "evidence": [],
+    "staff_reply": null,
+    "decided_by": null,
+    "decision_note": null,
+    "created_at": "2026-12-15T09:05:00Z"
+  }
+]

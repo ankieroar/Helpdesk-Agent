@@ -1,0 +1,18 @@
+[
+  {
+    "action": "refund",
+    "order_id": "TM1003",
+    "sku": "LT02",
+    "amount_vnd": 12990000,
+    "reason": "Lỗi phần cứng màn hình, LT02 hết hàng nên đề xuất hoàn theo giá mua.",
+    "citation_ids": ["returns#1", "refunds#1"]
+  },
+  {
+    "action": "exchange",
+    "order_id": "TM1015",
+    "sku": "LT01",
+    "amount_vnd": 15990000,
+    "reason": "Lỗi phần cứng trong 7 ngày, LT01 còn hàng nên đề xuất đổi cùng SKU.",
+    "citation_ids": ["returns#1"]
+  }
+]

@@ -9,7 +9,9 @@ from collections.abc import Callable
 from openai import APIError
 from pydantic import ValidationError
 
+from .contracts import PromptVariant
 from .model import ModelProtocolError, school_chat
+from .prompts import build_classify_prompt
 from .schemas import ORDER_ID_PATTERN, PHONE_PATTERN, IntentResult
 
 Completion = Callable[[str, str], str]
@@ -22,26 +24,18 @@ class ClassificationError(Exception):
 
 
 def classify(
-    question: str, complete: Completion, *, max_retries: int = MAX_RETRIES
+    question: str,
+    complete: Completion,
+    *,
+    max_retries: int = MAX_RETRIES,
+    variant: PromptVariant = "baseline",
 ) -> IntentResult:
     if not question.strip():
         raise ValueError("Hãy nhập câu hỏi của khách hàng.")
     if not 0 <= max_retries <= MAX_RETRIES:
         raise ValueError("max_retries must be between 0 and 2")
 
-    prompt = (
-        "Bạn là SAL, trợ lý của cửa hàng CNTNUS Tech. Phân loại mục đích chính của khách.\n"
-        "order_status: tra trạng thái đơn. stock_check: hỏi tồn kho.\n"
-        "policy_question: hỏi quy định chung như bảo hành hoặc điều kiện đổi trả.\n"
-        "return_request: muốn đổi hoặc trả hàng. refund_request: muốn hoàn tiền.\n"
-        "unknown: câu ngoài phạm vi hoặc chưa rõ ý.\n"
-        "Một mã đơn TM đứng riêng cũng là order_status, một SKU LT hoặc PC đứng riêng là stock_check. "
-        "Câu 'tra đơn ABC1222 giúp' là order_status với order_id null vì mã không hợp lệ.\n"
-        "Trích mã đơn TM và 4 chữ số, và số điện thoại 10 chữ số bắt đầu bằng 0, "
-        "nếu chúng xuất hiện trong câu hỏi. Dùng null cho trường thiếu hoặc không rõ. "
-        "Trả cả ba khóa. Trả duy nhất một JSON theo schema, không dùng khối Markdown.\n"
-        + json.dumps(IntentResult.model_json_schema(), ensure_ascii=False)
-    )
+    prompt = build_classify_prompt(variant)
     order_ids = set(re.findall(rf"\b{ORDER_ID_PATTERN}\b", question.upper()))
     phones = set(re.findall(rf"\b{PHONE_PATTERN}\b", question))
     feedback = ""

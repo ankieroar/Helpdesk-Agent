@@ -1,0 +1,20 @@
+[
+  {
+    "id": "warranty#1",
+    "title": "Thời hạn bảo hành phần cứng",
+    "text": "Bảo hành phần cứng 12 tháng kể từ ngày nhận máy cho các lỗi kỹ thuật đủ điều kiện.",
+    "source": "knowledge/policies/warranty.md"
+  },
+  {
+    "id": "returns#1",
+    "title": "Điều kiện đổi máy trong 7 ngày",
+    "text": "Khách có thể yêu cầu đổi máy cùng SKU trong 7 ngày tính cả ngày nhận nếu nhân viên xác nhận lỗi phần cứng.",
+    "source": "knowledge/policies/returns.md"
+  },
+  {
+    "id": "refunds#1",
+    "title": "Điều kiện xét hoàn tiền",
+    "text": "Khi máy đủ điều kiện đổi trong 7 ngày nhưng hết hàng cùng SKU, nhân viên xem xét duyệt hoàn tiền theo giá tại thời điểm mua.",
+    "source": "knowledge/policies/refunds.md"
+  }
+]

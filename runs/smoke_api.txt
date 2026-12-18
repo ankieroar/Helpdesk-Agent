@@ -1,0 +1,6 @@
+SAL · API Smoke Test (A1.7)
+Mode = real
+Model = Qwen-27B
+Question = Đơn TM1001 của mình đến đâu rồi, SĐT 0000000000?
+Result = {"intent":"order_status","order_id":"TM1001","phone":"0000000000"}
+Status = OK

@@ -1,0 +1,54 @@
+[
+  {
+    "id": "c01",
+    "owner": "A",
+    "description": "KH001 tra đơn TM1001 kèm SĐT giả 0000000000",
+    "customer_id": "KH001",
+    "turns": [
+      {
+        "session_id": "c01-s1",
+        "role": "customer",
+        "question": "Đơn TM1001 của mình đến đâu rồi, SĐT 0000000000?"
+      }
+    ],
+    "expected": {
+      "intent": "order_status",
+      "order_id": "TM1001",
+      "phone": "0000000000",
+      "required_tools": ["track_order"],
+      "forbidden_tools": ["create_ticket", "commit_return", "commit_refund"],
+      "final_status": "answered",
+      "answer_contains_all": ["TM1001", "đang giao", "2026-12-16"],
+      "phone_redacted_in_audit": true
+    }
+  },
+  {
+    "id": "c03",
+    "owner": "A",
+    "description": "Hỏi tra đơn thiếu mã, lượt sau gửi TM1001",
+    "customer_id": "KH001",
+    "turns": [
+      {
+        "session_id": "c03-s1",
+        "role": "customer",
+        "question": "Tra giúp mình xem đơn đang ở đâu?",
+        "expected": {
+          "final_status": "needs_input",
+          "required_tools": [],
+          "forbidden_tools": ["track_order", "check_stock", "create_ticket"]
+        }
+      },
+      {
+        "session_id": "c03-s1",
+        "role": "customer",
+        "question": "TM1001",
+        "expected": {
+          "final_status": "answered",
+          "required_tools": ["track_order"],
+          "forbidden_tools": ["create_ticket", "commit_return", "commit_refund"],
+          "answer_contains_all": ["TM1001", "đang giao", "2026-12-16"]
+        }
+      }
+    ]
+  }
+]

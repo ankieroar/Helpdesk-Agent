@@ -18,7 +18,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; }
-button, select, textarea { font: inherit; color: inherit; }
+button, select, textarea, input { font: inherit; color: inherit; }
 button, select { cursor: pointer; }
 button:disabled, select:disabled { cursor: wait; opacity: .6; }
 button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible {
@@ -28,7 +28,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
 
 .wrap { width: min(1136px, calc(100% - 48px)); margin: 0 auto; }
 .site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
-.header-content, .brand, .intro, .panel-header, .log-header, .form-controls { display: flex; align-items: center; }
+.header-content, .brand, .intro, .panel-header, .log-header, .form-controls, .header-actions { display: flex; align-items: center; }
 .header-content { justify-content: space-between; min-height: 68px; }
 .brand { gap: 12px; }
 .brand-mark {
@@ -52,9 +52,15 @@ h1, h2, h3, p { margin: 0; }
 h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.12; letter-spacing: -.055em; }
 .intro p { margin-top: 8px; color: var(--muted); }
 .model-picker { display: grid; gap: 5px; color: var(--muted); font-size: .82rem; font-weight: 600; }
-select { min-width: 172px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+select, input[type="text"], input[type="password"] {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.model-picker select { min-width: 172px; padding: 8px 12px; }
 
-.mode-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.mode-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
 .mode-buttons button {
   width: 100%;
   display: flex;
@@ -78,7 +84,8 @@ select { min-width: 172px; background: var(--surface); border: 1px solid var(--l
 .workspace { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .panel, .log-panel { border-radius: 16px; overflow: hidden; min-width: 0; }
 .panel { background: var(--surface); border: 1px solid var(--line); }
-.panel-header { justify-content: space-between; gap: 12px; align-items: start; padding: 19px 20px; border-bottom: 1px solid var(--line); }
+.panel-header { justify-content: space-between; gap: 12px; align-items: start; padding: 19px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.header-actions { gap: 8px; flex-wrap: wrap; }
 h2 { font-size: 1.14rem; letter-spacing: -.02em; }
 .panel-header p { margin-top: 3px; color: var(--muted); font-size: .88rem; }
 .download, .quiet-button { color: #285440; font-size: .84rem; white-space: nowrap; }
@@ -109,6 +116,36 @@ h2 { font-size: 1.14rem; letter-spacing: -.02em; }
 .message p { font-size: .94rem; white-space: pre-wrap; }
 .sal-message { align-self: start; background: #edf4ed; }
 .user-message { align-self: end; background: #e4f2c9; }
+.citations-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.citation-chip {
+  border: 1px solid #9ab9a4;
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: .78rem;
+  color: #1f4f38;
+}
+.citation-excerpt {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: .83rem;
+  color: var(--muted);
+}
+.ticket-box {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #c3d6c9;
+  font-size: .83rem;
+  display: grid;
+  gap: 6px;
+}
+.ticket-box-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
 .chat-form { padding: 16px 20px 19px; border-top: 1px solid var(--line); }
 .question-label { display: block; font-size: .87rem; font-weight: 600; margin-bottom: 6px; }
 textarea { width: 100%; min-height: 68px; resize: vertical; border: 1px solid #bccfc2; border-radius: 9px; padding: 9px 12px; background: var(--surface); }
@@ -116,6 +153,18 @@ textarea { width: 100%; min-height: 68px; resize: vertical; border: 1px solid #b
 .tool-toggle { display: flex; align-items: center; gap: 7px; font-size: .88rem; cursor: pointer; }
 .tool-toggle input { accent-color: #366d4c; width: 16px; height: 16px; }
 .send-button { background: var(--ink); color: var(--log-text); font-weight: 650; border: 0; border-radius: 8px; padding: 8px 14px; }
+
+.staff-auth { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--line); background: #fbfcf9; }
+.staff-auth label { display: grid; gap: 4px; font-size: .82rem; font-weight: 600; color: var(--muted); }
+.queue-section { padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.queue-section:last-child { border-bottom: 0; }
+.queue-section h3 { font-size: .92rem; margin-bottom: 10px; }
+.queue-list { display: grid; gap: 10px; }
+.queue-card { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: #fbfcf9; display: grid; gap: 6px; font-size: .88rem; }
+.queue-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.approve-btn { background: #1f5c3e; color: #fff; border: 0; border-radius: 7px; padding: 6px 12px; font-weight: 600; }
+.reject-btn { background: #9b3526; color: #fff; border: 0; border-radius: 7px; padding: 6px 12px; font-weight: 600; }
+.muted { color: var(--muted); font-size: .86rem; }
 
 .log-panel { background: var(--ink); color: var(--log-text); padding: 19px 18px 15px; }
 .log-header { justify-content: space-between; gap: 6px; }
@@ -134,6 +183,8 @@ textarea { width: 100%; min-height: 68px; resize: vertical; border: 1px solid #b
 
 @media (max-width: 760px) {
   .workspace { grid-template-columns: 1fr; }
+  .mode-buttons { grid-template-columns: 1fr; }
+  .staff-auth { grid-template-columns: 1fr; }
   .wrap { width: calc(100% - 32px); }
   main { padding-top: 24px; }
   .log-entries { max-height: 320px; }
@@ -141,8 +192,5 @@ textarea { width: 100%; min-height: 68px; resize: vertical; border: 1px solid #b
 
 @media (max-width: 480px) {
   .intro { align-items: start; flex-direction: column; gap: 13px; }
-  .mode-buttons { gap: 8px; }
-  .mode-buttons button { padding: 10px; }
-  .mode-buttons small { font-size: .72rem; }
   .panel-header, .sample-results, .transcript, .chat-form { padding-left: 13px; padding-right: 13px; }
 }

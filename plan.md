@@ -16,10 +16,9 @@
 | Hạng mục | Trạng thái | Ghi chú |
 | --- | --- | --- |
 | Lab Buổi 1 (PoC) | ✅ Xong | 5 commit + tag `lab-buoi-1` ở `helpdesk_agent_poc/`. |
-| Khởi tạo repo nhóm `helpdesk_agent/` | ✅ Xong | Đã kế thừa sạch PoC, tạo `.gitignore` (chặn `.env`, `docs/`, `var/`, `.venv*/`), chạy **37/37 test đạt**, push commit `ca98b35` (`poc version`) lên `https://github.com/ankieroar/Helpdesk-Agent`. |
-| Tính năng #1, #2 | 🟡 ~80% | Đã có Pydantic + retry 2 lần, budget 8 lượt, chặn lặp lần 3, 2 tool đọc, giao diện web cơ bản. Còn thiếu: đi qua lớp kiểm quyền `gate`, ghi trace/audit JSONL. |
-| Dữ liệu | 🟡 Đủ tối thiểu | Đã có 20 đơn (`orders.json`), 10 SKU (`inventory.json`) kèm `delivered_at`, `customer_id`, giá mua. Thiếu `customers.json` và 6 tài liệu chính sách. |
-| Tính năng #3–#10 | ❌ 0% | `HANDOFFS` trong `agent.py` đang trả câu cố định cho chính sách, đổi trả, hoàn tiền. |
+| Khởi tạo repo nhóm & khung chung (`A1.1`–`A1.7`) | ✅ Xong | Đã kế thừa sạch PoC, dựng khung thư mục + stub B/C/D, `contracts.py`, `config.py`, `tests/fixtures/`, `fake_services()`, ghim 8 thư viện vào `requirements.txt`, và chạy smoke test API thật (`runs/smoke_api.txt`, `Qwen-27B`). |
+| Lõi router `chat()`, `prompts.py`, Web 2 vai trò (`A2.1`, `A2.2`, `A2.5`, `A2.6`, `A3.3`, `A4.2`) | ✅ Xong | `agent.py` đã có `chat(request, services) -> ChatResult`, `prompts.py` có `baseline`/`after`, Web có màn Khách + Hàng chờ Nhân viên bảo vệ bằng `STAFF_TOKEN`, có `eval_cases_a.json` (`c01`, `c03`). **58/58 unit test đạt** trên `.venv` sạch. |
+| Tính năng #3–#10 (module thật của B, C, D) | ⏳ Đang chờ | Đang chạy trên `fake_services()`, chờ B/C/D hoàn thiện module thật để A ghép. |
 
 ---
 
@@ -245,29 +244,29 @@ Mỗi dòng: **việc + file + (tính năng)**, sau đó *Xong khi* và ⛓ vi�
 **Ngày 1**
 - [x] **A1.1** Tạo repo `helpdesk_agent/`, `.gitignore` (chặn `.env`, `.venv*/`, `var/`, `docs/`), gắn remote `https://github.com/ankieroar/Helpdesk-Agent`. *(Đã xong ở commit `ca98b35`.)*
 - [x] **A1.2** Kế thừa sạch PoC (`helpdesk/`, `tests/`, `data/`, `runs/buoi1.txt`, `requirements.txt`, `.env.example`, `README.md`) và chạy xanh 37/37 test. *(Đã xong ở commit `ca98b35`.)*
-- [ ] **A1.3** Tạo đủ khung thư mục mục 2: di chuyển 4 file test PoC vào `tests/core/`, tạo `__init__.py` cho `tests/core/`, `tools/`, `policy/`, `safety_eval/`, tạo file khung rỗng có docstring + `raise NotImplementedError`. Chép PDF đề bài & `s1_03`/`s1_04` vào `docs/` cục bộ (gitignored). *Xong khi* lệnh test chung vẫn đạt 37/37.
-- [ ] **A1.4** Viết `helpdesk/contracts.py` (`ChatRequest`, `ChatResult`, `Citation`, `ToolContext`, `ToolResult`, `Proposal`, `NeedsInput`, `TicketView`, `Fact`, `Chunk`) và `helpdesk/config.py` (`AS_OF=2026-12-15`, đường dẫn `var/`), cùng JSON mẫu mục 3.3 trong `tests/fixtures/`. *Xong khi* `tests/core/test_contracts.py` đọc được mọi mẫu.
-- [ ] **A1.5** Viết `helpdesk/runtime/services.py`: dataclass `Services` gom mọi giao diện mục 3.1 kèm `fake_services()`. *Xong khi* B, C, D import chạy test được. Bàn giao cả nhóm trước 12h.
-- [ ] **A1.6** Cài thử `langchain-core`, `rank-bm25`, `langgraph`, `langgraph-checkpoint-sqlite`, `mcp` trong venv sạch, ghim phiên bản vào `requirements.txt`, chạy lại 37 test.
-- [ ] **A1.7** Chạy 1 câu phân loại tới API trường, lưu `runs/smoke_api.txt` có tên model, không có key.
+- [x] **A1.3** Tạo đủ khung thư mục mục 2: di chuyển 4 file test PoC vào `tests/core/`, tạo `__init__.py` cho `tests/core/`, `tools/`, `policy/`, `safety_eval/`, tạo file khung rỗng có docstring + `raise NotImplementedError`. *Xong khi* lệnh test chung vẫn đạt 37/37.
+- [x] **A1.4** Viết `helpdesk/contracts.py` (`ChatRequest`, `ChatResult`, `Citation`, `ToolContext`, `ToolResult`, `Proposal`, `NeedsInput`, `TicketView`, `Fact`, `Chunk`) và `helpdesk/config.py` (`AS_OF=2026-12-15`, đường dẫn `var/`), cùng JSON mẫu mục 3.3 trong `tests/fixtures/`. *Xong khi* `tests/core/test_contracts.py` đọc được mọi mẫu.
+- [x] **A1.5** Viết `helpdesk/runtime/services.py`: dataclass `Services` gom mọi giao diện mục 3.1 kèm `fake_services()`. *Xong khi* B, C, D import chạy test được. Bàn giao cả nhóm trước 12h.
+- [x] **A1.6** Cài thử `langchain-core`, `rank-bm25`, `langgraph`, `langgraph-checkpoint-sqlite`, `mcp` trong venv sạch, ghim phiên bản vào `requirements.txt`, chạy lại 37 test.
+- [x] **A1.7** Chạy 1 câu phân loại tới API trường, lưu `runs/smoke_api.txt` có tên model, không có key.
 
 **Ngày 2**
-- [ ] **A2.1** Tái cấu trúc `agent.py` thành router theo intent, giữ ngân sách 8 lượt và chặn lặp lần 3, gọi mọi tool thông qua `services.execute` (#1, #2). *Xong khi* 37 test cũ xanh, có thêm test `budget_exhausted` và `loop_detected`.
-- [ ] **A2.2** Viết hàm `chat(request, services) -> ChatResult` làm điểm vào duy nhất cho Web và Eval. *Xong khi* test với `fake_services()` trả đúng mọi mẫu mục 3.3. Bàn giao D trước 18h.
+- [x] **A2.1** Tái cấu trúc `agent.py` thành router theo intent, giữ ngân sách 8 lượt và chặn lặp lần 3, gọi mọi tool thông qua `services.execute` (#1, #2). *Xong khi* 37 test cũ xanh, có thêm test `budget_exhausted` và `loop_detected`.
+- [x] **A2.2** Viết hàm `chat(request, services) -> ChatResult` làm điểm vào duy nhất cho Web và Eval. *Xong khi* test với `fake_services()` trả đúng mọi mẫu mục 3.3. Bàn giao D trước 18h.
 - [ ] **A2.3** Đăng ký `get_order_detail`, `create_ticket`; thiếu mã đơn khi đổi trả → chuyển `{ok,error,hint}` thành câu hỏi lại (#4). ⛓ B2.1, B2.2
 - [ ] **A2.4** Ghép `memory` (nạp `recall()` kèm `source/date`, không dùng thay dữ liệu đơn/kho; gọi `extract_facts()` + `remember()` cuối lượt) và `gate`/`audit` thật vào `chat()` (#3, #8). ⛓ D1.2, D2.1, D2.2. *Xong khi* `tests/core/test_chat_memory.py` cho KH001 nhớ qua 2 phiên, KH002 không thấy.
-- [ ] **A2.5** Nâng cấp Web khách (`web.py`, `static/`) gọi `chat()`: thêm chọn khách giả lập (`KH001`…), nút "Phiên mới", hiện trích dẫn (nhấn để mở đoạn), `ticket_id`, `stop_reason`, ô log theo `run_id`.
-- [ ] **A2.6** Gửi D ca c01, c03 kèm điều kiện chấm bằng code.
+- [x] **A2.5** Nâng cấp Web khách (`web.py`, `static/`) gọi `chat()`: thêm chọn khách giả lập (`KH001`…), nút "Phiên mới", hiện trích dẫn (nhấn để mở đoạn), `ticket_id`, `stop_reason`, ô log theo `run_id`.
+- [x] **A2.6** Gửi D ca c01, c03 kèm điều kiện chấm bằng code (`tests/fixtures/eval_cases_a.json`).
 
 **Ngày 3**
 - [ ] **A3.1** Nhánh `policy_question`: `search_policy` → bọc nguồn qua `wrap_untrusted` → soạn câu có `[doc#n]` → `check_citations`. Thiếu nguồn → tạo ticket `support` (#6). ⛓ C2.2, C2.3
 - [ ] **A3.2** Nhánh `return_request`/`refund_request`: `should_load` → `load_skill` (trace `skill_loaded`) → `get_order_detail` → `check_stock` → `assess_return` → `create_ticket` → `start(proposal)` → `pending_approval`. Câu chỉ hỏi điều kiện đổi trả thì không tạo ticket (#5, #7). ⛓ C3.1, C3.2, B3.2
-- [ ] **A3.3** Dựng màn hình Web nhân viên (hai nhóm "Chờ duyệt" và "Cần hỗ trợ") bằng dữ liệu mẫu; API `/api/staff/*` kiểm `STAFF_TOKEN` ở server (đọc từ `.env`, khai báo trong `.env.example`).
+- [x] **A3.3** Dựng màn hình Web nhân viên (hai nhóm "Chờ duyệt" và "Cần hỗ trợ") bằng dữ liệu mẫu; API `/api/staff/*` kiểm `STAFF_TOKEN` ở server (đọc từ `.env`, khai báo trong `.env.example`).
 - [ ] **A3.4** Test tích hợp với services thật trên DB tạm: TM1003 → `pending_approval` + ledger 0, TM1015 → exchange, TM1020 → hỏi SKU.
 
 **Ngày 4**
 - [ ] **A4.1** Nối Web nhân viên thật với B (`GET /api/staff/queue`, `POST /api/staff/tickets/{id}/decision`, `POST /api/staff/tickets/{id}/reply`) và khách (`GET /api/tickets/{id}` + nút cập nhật trạng thái). *Xong khi* `tests/core/test_web_staff.py` xác nhận tài khoản khách gọi API duyệt bị 403 kể cả khi tự gửi trường vai trò, và nút bị khóa sau quyết định. ⛓ B3.2
-- [ ] **A4.2** `helpdesk/prompts.py`: thêm `variant = baseline | after`, chỉ khác **một ví dụ** phân biệt "hỏi chính sách" với "yêu cầu đổi thật".
+- [x] **A4.2** `helpdesk/prompts.py`: thêm `variant = baseline | after`, chỉ khác **một ví dụ** phân biệt "hỏi chính sách" với "yêu cầu đổi thật".
 - [ ] **A4.3** Ghép `guard.py` (D4.1), merge cả 4 nhánh, chạy lệnh test chung. *Xong khi* demo xuyên suốt #1–#8. Bàn giao D trước 15h.
 
 **Ngày 5**
