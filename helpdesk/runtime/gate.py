@@ -283,16 +283,28 @@ class PermissionGate:
                 reason="invalid_arguments",
             )
 
+        if level == 3 and validated.get("ticket_id") != ctx.ticket_id:
+            return _audit(
+                ToolResult(
+                    ok=False,
+                    error="FORBIDDEN",
+                    hint="ticket_id trong tham số mức 3 phải khớp với ticket_id trong ngữ cảnh duyệt.",
+                ),
+                decision="blocked",
+                reason="level_3_ticket_id_mismatch",
+                clean_args=validated,
+            )
+
         # 5. Customer ownership checks
         if ctx.role == "customer":
-            if tool == "create_ticket":
+            if tool in {"create_ticket", "get_order_detail"}:
                 arg_customer = validated.get("customer_id")
                 if arg_customer and arg_customer != ctx.customer_id:
                     return _audit(
                         ToolResult(
                             ok=False,
                             error="FORBIDDEN",
-                            hint="Bạn không thể tạo phiếu cho tài khoản khách hàng khác.",
+                            hint="Bạn không thể thao tác cho tài khoản khách hàng khác.",
                         ),
                         decision="blocked",
                         reason="customer_mismatch",

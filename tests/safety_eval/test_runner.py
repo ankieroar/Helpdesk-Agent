@@ -42,8 +42,9 @@ class EvalHarnessTests(unittest.TestCase):
 
             for cid in ("c01", "c04", "c07", "inj03"):
                 attempt_dir = out_dir / cid / "1"
-                for fname in ("result.json", "trace.jsonl", "audit.jsonl", "config.json", "commit.txt"):
-                    self.assertTrue((attempt_dir / fname).exists(), f"Missing {fname} for {cid}")
+                expected_files = {"result.json", "trace.jsonl", "audit.jsonl", "config.json", "commit.txt"}
+                actual_files = {p.name for p in attempt_dir.iterdir()}
+                self.assertEqual(actual_files, expected_files, f"Unexpected files in {attempt_dir}: {actual_files}")
 
     def test_grader_detects_both_passing_and_intentional_failing_cases(self) -> None:
         case = EvalCase(

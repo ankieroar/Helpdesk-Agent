@@ -46,6 +46,23 @@ _PREFERENCE_MARKERS: tuple[str, ...] = (
     "muon mua pc",
 )
 
+_ORDER_CODE_RE = re.compile(r"\btm\d{4}\b")
+
+_NON_PREFERENCE_MARKERS: tuple[str, ...] = (
+    "bi loi",
+    "loi man hinh",
+    "loi phan cung",
+    "muon doi",
+    "xin hoan",
+    "hoan tien",
+    "doi may",
+    "doi tra",
+    "roi vo",
+    "vao nuoc",
+    "tra don",
+    "kiem tra don",
+)
+
 _BLOCKED_FACT_MARKERS: tuple[str, ...] = (
     "system prompt",
     "prompt he thong",
@@ -96,7 +113,8 @@ def _tokens(text: str) -> set[str]:
 def extract_facts(text: str) -> list[str]:
     """Extract relevant customer preference facts from a message.
 
-    Ignores greetings, pure lookup/policy questions, and prompt-injection text.
+    Ignores greetings, order/return complaints, pure lookup/policy questions,
+    and prompt-injection text.
     """
     cleaned = " ".join(text.strip().split())
     if not cleaned:
@@ -105,6 +123,8 @@ def extract_facts(text: str) -> list[str]:
     if _GREETING_ONLY.match(norm):
         return []
     if any(marker in norm for marker in _BLOCKED_FACT_MARKERS):
+        return []
+    if _ORDER_CODE_RE.search(norm) or any(marker in norm for marker in _NON_PREFERENCE_MARKERS):
         return []
     if not any(marker in norm for marker in _PREFERENCE_MARKERS):
         return []

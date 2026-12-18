@@ -63,6 +63,8 @@ class MemoryTests(unittest.TestCase):
             "Đơn TM1001 của mình đến đâu rồi?",
             "LT01 còn hàng không?",
             "Máy được bảo hành bao lâu?",
+            "Laptop đơn TM1003 bị lỗi màn hình, mình muốn hoàn tiền.",
+            "Đơn TM1015 bị lỗi phần cứng, mình muốn đổi máy.",
         ]
         for message in non_facts:
             with self.subTest(message=message):
