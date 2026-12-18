@@ -1,0 +1,12 @@
+[
+  {"sku": "LT01", "name": "Laptop Trạm Máy Gọn 14", "quantity": 4},
+  {"sku": "LT02", "name": "Laptop Trạm Máy Học 15", "quantity": 0},
+  {"sku": "LT03", "name": "Laptop Trạm Máy Lập Trình 14", "quantity": 6},
+  {"sku": "LT04", "name": "Laptop Trạm Máy Đồ Họa 16", "quantity": 2},
+  {"sku": "LT05", "name": "Laptop Trạm Máy Văn Phòng 15", "quantity": 8},
+  {"sku": "PC01", "name": "PC Trạm Máy Học Tập", "quantity": 5},
+  {"sku": "PC02", "name": "PC Trạm Máy Lập Trình", "quantity": 3},
+  {"sku": "PC03", "name": "PC Trạm Máy Thiết Kế", "quantity": 1},
+  {"sku": "PC04", "name": "PC Trạm Máy Chơi Game", "quantity": 2},
+  {"sku": "PC05", "name": "PC Trạm Máy Văn Phòng", "quantity": 0}
+]

@@ -1,0 +1,36 @@
+SAL · Lab Buổi 1
+Chế độ = real
+Model = Qwen-27B
+
+Câu 1. Đơn TM1001 của mình đến đâu rồi, SĐT 0000000000?
+Phân loại = {"intent": "order_status", "order_id": "TM1001", "phone": "0000000000"}
+Câu trả lời = Đơn TM1001 đang giao. Dự kiến giao ngày 2026-12-16.
+Lượt model = 3 | Gọi API = 3 | Gọi tool = 1
+Lý do dừng = answered
+Trace
+{"step": 1, "event": "model_call", "phase": "classify"}
+{"step": 2, "event": "model_call", "phase": "lookup"}
+{"step": 2, "event": "tool_result", "tool": "track_order", "arguments": {"order_id": "TM1001"}, "result": {"ok": true, "data": {"order_id": "TM1001", "status": "in_transit", "estimated_delivery": "2026-12-16"}}}
+{"step": 3, "event": "model_call", "phase": "lookup"}
+{"step": 3, "event": "stop", "stop_reason": "answered"}
+
+Câu 2. Laptop LT01 còn bao nhiêu chiếc?
+Phân loại = {"intent": "stock_check", "order_id": null, "phone": null}
+Câu trả lời = Laptop Trạm Máy Gọn 14 (LT01) còn 4 chiếc.
+Lượt model = 3 | Gọi API = 3 | Gọi tool = 1
+Lý do dừng = answered
+Trace
+{"step": 1, "event": "model_call", "phase": "classify"}
+{"step": 2, "event": "model_call", "phase": "lookup"}
+{"step": 2, "event": "tool_result", "tool": "check_stock", "arguments": {"sku": "LT01"}, "result": {"ok": true, "data": {"sku": "LT01", "name": "Laptop Trạm Máy Gọn 14", "quantity": 4}}}
+{"step": 3, "event": "model_call", "phase": "lookup"}
+{"step": 3, "event": "stop", "stop_reason": "answered"}
+
+Câu 3. Tra giúp mình xem đơn đang ở đâu?
+Phân loại = {"intent": "order_status", "order_id": null, "phone": null}
+Câu trả lời = Bạn gửi giúp mã đơn, ví dụ TM1001.
+Lượt model = 1 | Gọi API = 1 | Gọi tool = 0
+Lý do dừng = needs_input
+Trace
+{"step": 1, "event": "model_call", "phase": "classify"}
+{"step": 1, "event": "stop", "stop_reason": "needs_input"}

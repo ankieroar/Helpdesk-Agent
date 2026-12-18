@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SAL Helpdesk · Trạm Máy</title>
+  <link rel="stylesheet" href="/assets/sal.css">
+  <script src="/assets/sal.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-content">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <div><strong>Trạm Máy</strong><span>CNTNUS</span></div>
+      </div>
+      <span class="lab-label">Lab Buổi 1</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>SAL Helpdesk</h1>
+        <p>Trợ lý tra cứu đơn hàng và tồn kho của Trạm Máy.</p>
+      </div>
+      <label class="model-picker" for="model-mode">
+        Chế độ model
+        <select id="model-mode">
+          <option value="offline">Giả lập offline</option>
+          <option value="real">API trường</option>
+        </select>
+      </label>
+    </div>
+
+    <nav class="mode-buttons" aria-label="Chọn cách sử dụng SAL">
+      <button type="button" id="run-samples" aria-pressed="true" aria-controls="samples-panel">
+        <span><strong>Chạy 3 câu mẫu</strong><small>Lưu kết quả vào runs/buoi1.txt</small></span>
+        <span class="arrow" aria-hidden="true">↗</span>
+      </button>
+      <button type="button" id="open-chat" aria-pressed="false" aria-controls="chat-panel">
+        <span><strong>Chat với SAL</strong><small>Nhập câu hỏi của bạn</small></span>
+        <span class="arrow" aria-hidden="true">↗</span>
+      </button>
+    </nav>
+
+    <div class="workspace">
+      <section class="panel" id="samples-panel" aria-labelledby="samples-title">
+        <div class="panel-header">
+          <div><h2 id="samples-title">Bộ câu hỏi mẫu</h2><p id="sample-status" role="status">Chưa chạy trong lượt mở trang này.</p></div>
+          <a id="download" class="download" href="/runs/buoi1.txt" hidden>Tải kết quả</a>
+        </div>
+        <div id="sample-results" class="sample-results" aria-live="polite">
+          <ol class="sample-preview">
+            <li>Tra trạng thái và ngày giao dự kiến của đơn TM1001</li>
+            <li>Kiểm tra số lượng laptop LT01 còn trong kho</li>
+            <li>Xem SAL hỏi lại khi câu hỏi thiếu mã đơn</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="panel chat-panel" id="chat-panel" aria-labelledby="chat-title" hidden>
+        <div class="panel-header">
+          <div><h2 id="chat-title">Chat với SAL</h2><p>Khi SAL hỏi mã, bạn có thể gửi riêng mã ở lượt sau.</p></div>
+          <button class="quiet-button" id="clear-chat" type="button" disabled>Xóa đoạn chat</button>
+        </div>
+        <div class="transcript" id="transcript" role="log" aria-label="Nội dung cuộc chat">
+          <div class="message sal-message"><span>SAL</span><p>Bạn muốn tra đơn hàng hay kiểm tra tồn kho?</p></div>
+        </div>
+        <form id="chat-form" class="chat-form">
+          <label class="question-label" for="question">Câu hỏi của bạn</label>
+          <textarea id="question" rows="2" maxlength="2000" required placeholder="Ví dụ: Đơn TM1001 đang ở đâu?"></textarea>
+          <div class="form-controls">
+            <label class="tool-toggle"><input type="checkbox" id="use-tools" checked><span>Dùng tool</span></label>
+            <button class="send-button" id="send-question" type="submit">Gửi câu hỏi</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="log-panel" aria-labelledby="log-title">
+        <div class="log-header"><h2 id="log-title">Log hoạt động</h2><span id="log-status" role="status">Sẵn sàng</span></div>
+        <dl class="stats">
+          <div><dt>Gọi API</dt><dd id="api-count">0</dd></div>
+          <div><dt>Lượt model</dt><dd id="model-count">0</dd></div>
+          <div><dt>Gọi tool</dt><dd id="tool-count">0</dd></div>
+        </dl>
+        <p id="log-summary" class="log-summary">Log của lượt gần nhất sẽ xuất hiện ở đây.</p>
+        <div id="log-entries" class="log-entries" role="log" aria-label="Các bước SAL đã thực hiện"></div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

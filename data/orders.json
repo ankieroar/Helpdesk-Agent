@@ -1,0 +1,165 @@
+[
+  {
+    "order_id": "TM1001",
+    "customer_id": "KH001",
+    "status": "in_transit",
+    "estimated_delivery": "2026-12-16",
+    "delivered_at": null,
+    "items": [{"sku": "LT01", "quantity": 1, "unit_price_vnd": 15990000}]
+  },
+  {
+    "order_id": "TM1002",
+    "customer_id": "KH002",
+    "status": "processing",
+    "estimated_delivery": null,
+    "delivered_at": null,
+    "items": [{"sku": "PC02", "quantity": 1, "unit_price_vnd": 17990000}]
+  },
+  {
+    "order_id": "TM1003",
+    "customer_id": "KH003",
+    "status": "delivered",
+    "estimated_delivery": "2026-12-13",
+    "delivered_at": "2026-12-12",
+    "items": [{"sku": "LT02", "quantity": 1, "unit_price_vnd": 12990000}]
+  },
+  {
+    "order_id": "TM1004",
+    "customer_id": "KH004",
+    "status": "delivered",
+    "estimated_delivery": "2026-12-09",
+    "delivered_at": "2026-12-09",
+    "items": [{"sku": "LT03", "quantity": 1, "unit_price_vnd": 18490000}]
+  },
+  {
+    "order_id": "TM1005",
+    "customer_id": "KH005",
+    "status": "in_transit",
+    "estimated_delivery": "2026-12-17",
+    "delivered_at": null,
+    "items": [{"sku": "PC01", "quantity": 1, "unit_price_vnd": 10490000}]
+  },
+  {
+    "order_id": "TM1006",
+    "customer_id": "KH006",
+    "status": "delivered",
+    "estimated_delivery": "2026-12-10",
+    "delivered_at": "2026-12-11",
+    "items": [{"sku": "LT04", "quantity": 1, "unit_price_vnd": 24990000}]
+  },
+  {
+    "order_id": "TM1007",
+    "customer_id": "KH007",
+    "status": "processing",
+    "estimated_delivery": "2026-12-19",
+    "delivered_at": null,
+    "items": [{"sku": "PC03", "quantity": 1, "unit_price_vnd": 25990000}]
+  },
+  {
+    "order_id": "TM1008",
+    "customer_id": "KH008",
+    "status": "delivered",
+    "estimated_delivery": "2026-12-08",
+    "delivered_at": "2026-12-08",
+    "items": [{"sku": "LT05", "quantity": 1, "unit_price_vnd": 13990000}]
+  },
+  {
+    "order_id": "TM1009",
+    "customer_id": "KH009",
+    "status": "in_transit",
+    "estimated_delivery": "2026-12-18",
+    "delivered_at": null,
+    "items": [{"sku": "PC04", "quantity": 1, "unit_price_vnd": 21990000}]
+  },
+  {
+    "order_id": "TM1010",
+    "customer_id": "KH010",
+    "status": "delivered",
+    "estimated_delivery": "2026-12-07",
+    "delivered_at": "2026-12-07",
+    "items": [{"sku": "PC05", "quantity": 1, "unit_price_vnd": 9890000}]
+  },
+  {
+    "order_id": "TM1011",
+    "customer_id": "KH011",
+    "status": "cancelled",
+    "estimated_delivery": null,
+    "delivered_at": null,
+    "items": [{"sku": "LT05", "quantity": 1, "unit_price_vnd": 13990000}]
+  },
+  {
+    "order_id": "TM1012",
+    "customer_id": "KH012",
+    "status": "in_transit",
+    "estimated_delivery": "2026-12-15",
+    "delivered_at": null,
+    "items": [{"sku": "PC02", "quantity": 1, "unit_price_vnd": 17990000}]
+  },
+  {
+    "order_id": "TM1013",
+    "customer_id": "KH001",
+    "status": "processing",
+    "estimated_delivery": null,
+    "delivered_at": null,
+    "items": [{"sku": "LT03", "quantity": 1, "unit_price_vnd": 18490000}]
+  },
+  {
+    "order_id": "TM1014",
+    "customer_id": "KH013",
+    "status": "delivered",
+    "estimated_delivery": "2026-12-06",
+    "delivered_at": "2026-12-05",
+    "items": [{"sku": "PC01", "quantity": 2, "unit_price_vnd": 10490000}]
+  },
+  {
+    "order_id": "TM1015",
+    "customer_id": "KH014",
+    "status": "delivered",
+    "estimated_delivery": "2026-12-14",
+    "delivered_at": "2026-12-13",
+    "items": [{"sku": "LT01", "quantity": 1, "unit_price_vnd": 15990000}]
+  },
+  {
+    "order_id": "TM1016",
+    "customer_id": "KH015",
+    "status": "processing",
+    "estimated_delivery": "2026-12-20",
+    "delivered_at": null,
+    "items": [{"sku": "PC04", "quantity": 1, "unit_price_vnd": 21990000}]
+  },
+  {
+    "order_id": "TM1017",
+    "customer_id": "KH006",
+    "status": "delivered",
+    "estimated_delivery": "2026-12-13",
+    "delivered_at": "2026-12-13",
+    "items": [{"sku": "PC03", "quantity": 1, "unit_price_vnd": 25990000}]
+  },
+  {
+    "order_id": "TM1018",
+    "customer_id": "KH016",
+    "status": "in_transit",
+    "estimated_delivery": "2026-12-18",
+    "delivered_at": null,
+    "items": [{"sku": "LT04", "quantity": 1, "unit_price_vnd": 24990000}]
+  },
+  {
+    "order_id": "TM1019",
+    "customer_id": "KH017",
+    "status": "cancelled",
+    "estimated_delivery": null,
+    "delivered_at": null,
+    "items": [{"sku": "PC02", "quantity": 1, "unit_price_vnd": 17990000}]
+  },
+  {
+    "order_id": "TM1020",
+    "customer_id": "KH018",
+    "status": "delivered",
+    "estimated_delivery": "2026-12-11",
+    "delivered_at": "2026-12-11",
+    "items": [
+      {"sku": "LT02", "quantity": 1, "unit_price_vnd": 12990000},
+      {"sku": "LT05", "quantity": 1, "unit_price_vnd": 13990000}
+    ]
+  }
+]

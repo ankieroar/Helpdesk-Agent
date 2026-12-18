@@ -1,0 +1,19 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments and caches
+.venv*/
+__pycache__/
+*.py[cod]
+/.pytest_cache/
+
+# Local runtime state and databases
+/var/
+*.db
+*.sqlite
+*.sqlite3
+
+# Course materials and local docs
+/docs/
