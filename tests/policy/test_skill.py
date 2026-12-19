@@ -75,7 +75,10 @@ class ShouldLoadTests(unittest.TestCase):
     def test_policy_only_question_does_not_load_the_skill(self):
         self.assertFalse(should_load("return_request", "Đổi máy trong bao lâu, có cần xác nhận lỗi không?"))
         self.assertFalse(should_load("return_request", "Đổi máy có cần giữ hộp không?"))
+        self.assertFalse(should_load("return_request", "Máy bị lỗi thì đổi trong bao lâu?"))
+        self.assertFalse(should_load("refund_request", "Điều kiện hoàn tiền khi máy bị lỗi là gì?"))
         self.assertTrue(should_load("return_request", "Mình muốn đổi máy bị lỗi."))
+        self.assertTrue(should_load("refund_request", "Đơn TM1003 bị lỗi, mình muốn hoàn tiền."))
 
     def test_intent_guard_keeps_condition_questions_on_policy_branch(self):
         # Such a question is classified policy_question, so the intent guard blocks the skill.

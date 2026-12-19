@@ -16,10 +16,15 @@ from helpdesk.config import ROOT_DIR, get_as_of
 from helpdesk.contracts import ChatRequest, Chunk, Mode, PromptVariant, ToolResult
 from helpdesk.memory import MemoryStore
 from helpdesk.model import Chat, school_chat
+from helpdesk.rag.citations import check_citations as real_check_citations
+from helpdesk.rag.retriever import search_policy as real_search_policy
+from helpdesk.returns import assess_return as real_assess_return
+from helpdesk.reviewer import review as real_review
 from helpdesk.runtime.audit import AuditLogger
 from helpdesk.runtime.gate import PermissionGate
 from helpdesk.runtime.guard import check_user_guard, wrap_untrusted
 from helpdesk.runtime.services import Services, fake_services
+from helpdesk.skills import load_skill as real_load_skill, should_load as real_should_load
 from .graders import grade_run
 from .schema import EvalCase, load_cases
 
@@ -43,7 +48,7 @@ def _build_eval_services(
     *,
     as_of_date,
 ) -> tuple[Services, AuditLogger]:
-    """Create fresh isolated services (real D memory/gate/audit/guard + fake B/C until merged)."""
+    """Create fresh isolated services (real C RAG/Skill/Returns/Reviewer + real D memory/gate/audit/guard + fake B until merged)."""
     audit_logger = AuditLogger(runs_dir=scratch_dir / "_runs")
     memory_store = MemoryStore(db_path=scratch_dir / "memory.db", as_of=as_of_date)
     base = fake_services(as_of=as_of_date)
@@ -75,6 +80,12 @@ def _build_eval_services(
     base.remember = memory_store.remember
     base.recall = memory_store.recall
     base.extract_facts = memory_store.extract_facts
+    base.search_policy = real_search_policy
+    base.check_citations = real_check_citations
+    base.should_load_skill = real_should_load
+    base.load_skill = real_load_skill
+    base.assess_return = real_assess_return
+    base.review = real_review
     base.wrap_untrusted = wrap_untrusted
     base.check_user_guard = check_user_guard
     base.log_trace = audit_logger.log_trace

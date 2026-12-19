@@ -35,4 +35,4 @@
 
 ### Audit JSONL (lời gọi tool của lượt này)
 
-- `{"tool": "create_ticket", "args": {"kind": "support", "customer_id": "KH001", "order_id": null, "summary": "Reviewer chuyển nhân viên kiểm tra: Máy được bảo hành bao lâu?", "reason": "Bản nháp nêu 24 tháng nhưng nguồn [warranty#1] chỉ ghi 12 tháng.", "evidence": [{"draft": "Bảo hành phần cứng 24 tháng kể từ ngày nhận máy cho các lỗi kỹ thuật đủ điều kiện [warranty#1].", "chunk_ids": ["warranty#1", "warranty#2", "warranty#4"]}], "idempotency_key": "support:KH001:0eba463653a2"}, "role": "customer", "customer_id": "KH001", "ok": true, "error": null}`
+- `{"tool": "create_ticket", "args": {"kind": "support", "customer_id": "KH001", "order_id": null, "summary": "Reviewer chuyển nhân viên kiểm tra: Máy được bảo hành bao lâu?", "reason": "Bản nháp nêu 24 tháng nhưng nguồn [warranty#1] chỉ ghi 12 tháng.", "evidence": [{"draft": "Bảo hành phần cứng 24 tháng kể từ ngày nhận máy cho các lỗi kỹ thuật đủ điều kiện [warranty#1].", "chunk_ids": ["warranty#1", "warranty#2", "warranty#4"]}], "idempotency_key": "support:KH001:26454feabdb1"}, "role": "customer", "customer_id": "KH001", "ok": true, "error": null}`

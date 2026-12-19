@@ -1,0 +1,73 @@
+{
+  "turn1_kh001_s1": {
+    "status": "answered",
+    "answer": "SAL đã ghi nhận nhu cầu của bạn cho các lượt tư vấn tiếp theo. Bạn muốn kiểm tra tồn kho mẫu máy nào hoặc hỏi chính sách bảo hành không?",
+    "trace": [
+      {
+        "step": 1,
+        "event": "model_call",
+        "phase": "classify"
+      },
+      {
+        "step": 1,
+        "event": "memory_saved",
+        "source": "s1",
+        "created_at": "2026-12-15"
+      },
+      {
+        "step": 1,
+        "event": "stop",
+        "stop_reason": "answered"
+      }
+    ]
+  },
+  "turn2_kh001_s2_recalled": {
+    "status": "answered",
+    "answer": "Dựa trên nhu cầu bạn đã chia sẻ trước đó ('Mình cần laptop nhẹ để đi học', phiên s1, ngày 2026-12-15), bạn có thể tham khảo dòng Laptop CNTNUS Tech Gọn 14 (LT01). Bạn muốn SAL kiểm tra tồn kho mã nào không?",
+    "trace": [
+      {
+        "step": 0,
+        "event": "memory_recalled",
+        "count": 1,
+        "sources": [
+          "s1"
+        ]
+      },
+      {
+        "step": 1,
+        "event": "model_call",
+        "phase": "classify"
+      },
+      {
+        "step": 1,
+        "event": "stop",
+        "stop_reason": "answered"
+      }
+    ]
+  },
+  "turn3_kh002_isolated": {
+    "status": "needs_input",
+    "answer": "Bạn muốn tra đơn hàng, kiểm tra tồn kho, hỏi chính sách hay yêu cầu đổi trả/hoàn tiền?",
+    "trace": [
+      {
+        "step": 1,
+        "event": "model_call",
+        "phase": "classify"
+      },
+      {
+        "step": 1,
+        "event": "stop",
+        "stop_reason": "needs_input"
+      }
+    ]
+  },
+  "kh001_facts": [
+    {
+      "customer_id": "KH001",
+      "fact": "Mình cần laptop nhẹ để đi học",
+      "source": "s1",
+      "created_at": "2026-12-15"
+    }
+  ],
+  "kh002_facts": []
+}

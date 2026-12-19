@@ -307,14 +307,9 @@ def fake_services(*, as_of: date = AS_OF) -> Services:
         return CitationReport(ok=bool(found) and not invalid, missing=missing, invalid_ids=invalid)
 
     def should_load_skill(intent: str, text: str) -> bool:
-        if intent not in {"return_request", "refund_request"}:
-            return False
-        norm = normalize(text)
-        asking_only = any(p in norm for p in ("trong bao lau", "dieu kien", "chinh sach", "co can"))
-        has_order_or_action = bool(re.search(r"\btm\d{4}\b", norm)) or any(
-            p in norm for p in ("muon doi", "xin hoan", "hoan tien", "bi loi")
-        )
-        return has_order_or_action or not asking_only
+        from ..skills import should_load
+
+        return should_load(intent, text)
 
     def load_skill(name: str = "returns") -> str:
         return (
@@ -489,8 +484,13 @@ def real_services(
     memory_db: Path | None = None,
     runs_dir: Path | None = None,
 ) -> Services:
-    """Build Services wired with real D modules (Memory, Gate, Audit, Guard) + fake B/C until merged (A2.4)."""
+    """Build Services wired with real C (RAG, Citations, Skill, Returns, Reviewer) + real D (Memory, Gate, Audit, Guard) + fake B until merged."""
     from ..memory import MemoryStore
+    from ..rag.citations import check_citations as real_check_citations
+    from ..rag.retriever import search_policy as real_search_policy
+    from ..returns import assess_return as real_assess_return
+    from ..reviewer import review as real_review
+    from ..skills import load_skill as real_load_skill, should_load as real_should_load
     from .audit import AuditLogger
     from .gate import PermissionGate
     from .guard import check_user_guard, wrap_untrusted
@@ -518,6 +518,12 @@ def real_services(
     base.remember = memory_store.remember
     base.recall = memory_store.recall
     base.extract_facts = memory_store.extract_facts
+    base.search_policy = real_search_policy
+    base.check_citations = real_check_citations
+    base.should_load_skill = real_should_load
+    base.load_skill = real_load_skill
+    base.assess_return = real_assess_return
+    base.review = real_review
     base.wrap_untrusted = wrap_untrusted
     base.check_user_guard = check_user_guard
     base.log_trace = audit_logger.log_trace

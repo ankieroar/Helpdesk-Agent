@@ -1,0 +1,94 @@
+{
+  "valid_classification": {
+    "status": "answered",
+    "stop_reason": "answered",
+    "intent": {
+      "intent": "order_status",
+      "order_id": "TM1001",
+      "phone": null
+    },
+    "answer": "Đơn TM1001 đang giao. Dự kiến giao ngày 2026-12-16."
+  },
+  "retry_then_succeed": {
+    "status": "answered",
+    "stop_reason": "answered",
+    "steps": 4,
+    "intent": {
+      "intent": "order_status",
+      "order_id": "TM1001",
+      "phone": null
+    },
+    "answer": "Đơn TM1001 đang giao. Dự kiến giao ngày 2026-12-16.",
+    "trace": [
+      {
+        "step": 1,
+        "event": "model_call",
+        "phase": "classify"
+      },
+      {
+        "step": 2,
+        "event": "model_call",
+        "phase": "classify"
+      },
+      {
+        "step": 3,
+        "event": "model_call",
+        "phase": "lookup"
+      },
+      {
+        "step": 3,
+        "event": "tool_result",
+        "tool": "track_order",
+        "arguments": {
+          "order_id": "TM1001"
+        },
+        "result": {
+          "ok": true,
+          "data": {
+            "order_id": "TM1001",
+            "status": "in_transit",
+            "estimated_delivery": "2026-12-16"
+          }
+        }
+      },
+      {
+        "step": 4,
+        "event": "model_call",
+        "phase": "lookup"
+      },
+      {
+        "step": 4,
+        "event": "stop",
+        "stop_reason": "answered"
+      }
+    ]
+  },
+  "schema_error_after_2_retries": {
+    "status": "schema_error",
+    "stop_reason": "schema_error",
+    "steps": 3,
+    "answer": "SAL chưa phân loại được câu hỏi. Bạn hãy thử diễn đạt lại.",
+    "trace": [
+      {
+        "step": 1,
+        "event": "model_call",
+        "phase": "classify"
+      },
+      {
+        "step": 2,
+        "event": "model_call",
+        "phase": "classify"
+      },
+      {
+        "step": 3,
+        "event": "model_call",
+        "phase": "classify"
+      },
+      {
+        "step": 3,
+        "event": "stop",
+        "stop_reason": "schema_error"
+      }
+    ]
+  }
+}

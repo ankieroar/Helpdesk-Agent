@@ -82,7 +82,7 @@
       "pending_lookup": null
     },
     "chat": {
-      "run_id": "0eba463653a2",
+      "run_id": "26454feabdb1",
       "customer_id": "KH001",
       "session_id": "s1",
       "question": "Máy được bảo hành bao lâu?",
@@ -272,7 +272,7 @@
               ]
             }
           ],
-          "idempotency_key": "support:KH001:0eba463653a2"
+          "idempotency_key": "support:KH001:26454feabdb1"
         },
         "role": "customer",
         "customer_id": "KH001",

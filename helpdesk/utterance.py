@@ -42,7 +42,12 @@ def is_introduction(question: str) -> bool:
 
 def infer_intent(question: str, pending: LookupIntent | None = None) -> Intent:
     text = normalize(question)
-    if any(phrase in text for phrase in ("chinh sach", "bao hanh", "dieu kien", "quy dinh")):
+    codes = code_candidates(question)
+    has_order_code = any(code.startswith("TM") for code in codes)
+    if any(
+        phrase in text
+        for phrase in ("chinh sach", "bao hanh", "dieu kien", "quy dinh", "nang cap", "cai dat", "loai tru")
+    ) or ("trong bao lau" in text and not has_order_code):
         return "policy_question"
     if "hoan tien" in text or "lay lai tien" in text:
         return "refund_request"
@@ -53,10 +58,9 @@ def infer_intent(question: str, pending: LookupIntent | None = None) -> Intent:
     if re.search(r"\b(don|giao hang|van chuyen)\b", text):
         return "order_status"
 
-    codes = code_candidates(question)
     if pending and len(codes) == 1 and is_code_reply(question, codes[0]):
         return pending
-    if any(code.startswith("TM") for code in codes):
+    if has_order_code:
         return "order_status"
     if any(code.startswith(("LT", "PC")) for code in codes):
         return "stock_check"
