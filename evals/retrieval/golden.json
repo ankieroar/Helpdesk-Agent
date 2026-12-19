@@ -1,0 +1,50 @@
+[
+  {
+    "id": "q01",
+    "topic": "thời gian giao",
+    "question": "Thời gian giao hàng dự kiến là bao lâu?",
+    "expected_ids": ["delivery#1"]
+  },
+  {
+    "id": "q02",
+    "topic": "thời hạn bảo hành",
+    "question": "Máy được bảo hành bao lâu?",
+    "expected_ids": ["warranty#1"]
+  },
+  {
+    "id": "q03",
+    "topic": "loại trừ bảo hành",
+    "question": "Trường hợp nào không được bảo hành?",
+    "expected_ids": ["warranty#2"]
+  },
+  {
+    "id": "q04",
+    "topic": "điều kiện đổi",
+    "question": "Đổi máy trong bao lâu, có cần xác nhận lỗi không?",
+    "expected_ids": ["returns#1"]
+  },
+  {
+    "id": "q05",
+    "topic": "điều kiện hoàn",
+    "question": "Khi nào được xét hoàn tiền?",
+    "expected_ids": ["refunds#1"]
+  },
+  {
+    "id": "q06",
+    "topic": "hỗ trợ cài đặt",
+    "question": "Hỗ trợ cài đặt ban đầu thế nào?",
+    "expected_ids": ["benefits#1"]
+  },
+  {
+    "id": "q07",
+    "topic": "nâng RAM",
+    "question": "Nâng cấp RAM cho máy LT01 có được không?",
+    "expected_ids": ["products#1"]
+  },
+  {
+    "id": "q08",
+    "topic": "cấu hình PC",
+    "question": "Cấu hình PC nào phù hợp cho chơi game?",
+    "expected_ids": ["products#3"]
+  }
+]

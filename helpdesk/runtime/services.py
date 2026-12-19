@@ -26,6 +26,7 @@ from ..contracts import (
     ToolResult,
 )
 from ..schemas import PHONE_PATTERN
+from ..reviewer import review as policy_review
 from ..tools import check_stock, track_order
 from ..utterance import normalize
 
@@ -371,13 +372,7 @@ def fake_services(*, as_of: date = AS_OF) -> Services:
         )
 
     def review(draft: str, chunks: list[Chunk]) -> ReviewVerdict:
-        chunk_text = " ".join(chunk.text for chunk in chunks)
-        if "24 tháng" in draft and "12 tháng" in chunk_text:
-            return ReviewVerdict(
-                verdict="handoff",
-                reason="Bản nháp nêu bảo hành 24 tháng, mâu thuẫn với nguồn [warranty#1] (12 tháng).",
-            )
-        return ReviewVerdict(verdict="pass")
+        return policy_review(draft, chunks)
 
     def start_approval(proposal: Proposal, ticket_id: str) -> TicketView:
         ticket = state.tickets[ticket_id]

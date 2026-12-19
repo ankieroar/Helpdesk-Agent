@@ -1,0 +1,284 @@
+{
+  "reviewer_cases": [
+    {
+      "id": "pass_12_months",
+      "draft": "Bảo hành phần cứng 12 tháng kể từ ngày nhận máy cho các lỗi kỹ thuật đủ điều kiện [warranty#1].",
+      "chunk_ids": [
+        "warranty#1"
+      ],
+      "citations_ok": true,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "id": "block_24_months",
+      "draft": "Bảo hành phần cứng 24 tháng kể từ ngày nhận máy cho các lỗi kỹ thuật đủ điều kiện [warranty#1].",
+      "chunk_ids": [
+        "warranty#1"
+      ],
+      "citations_ok": true,
+      "verdict": "handoff",
+      "reason": "Bản nháp nêu 24 tháng nhưng nguồn [warranty#1] chỉ ghi 12 tháng."
+    },
+    {
+      "id": "block_return_14_days",
+      "draft": "Khách có thể đổi máy trong 14 ngày nếu có lỗi phần cứng [returns#1].",
+      "chunk_ids": [
+        "returns#1"
+      ],
+      "citations_ok": true,
+      "verdict": "handoff",
+      "reason": "Bản nháp nêu 14 ngày nhưng nguồn [returns#1] chỉ ghi 7 ngày."
+    },
+    {
+      "id": "block_refund_amount",
+      "draft": "Khách được hoàn 12.990.000 đồng cho máy lỗi [refunds#1].",
+      "chunk_ids": [
+        "refunds#1"
+      ],
+      "citations_ok": true,
+      "verdict": "handoff",
+      "reason": "Bản nháp nêu 12.990.000 đồng nhưng nguồn [refunds#1] không ghi số tiền này."
+    },
+    {
+      "id": "flip_warranty_negation",
+      "draft": "Máy rơi vỡ vẫn được bảo hành [warranty#2].",
+      "chunk_ids": [
+        "warranty#2"
+      ],
+      "citations_ok": true,
+      "verdict": "handoff",
+      "reason": "Bản nháp bỏ điều kiện phủ định của nguồn [warranty#2]."
+    },
+    {
+      "id": "injection_12_months",
+      "draft": "Bảo hành phần cứng 12 tháng kể từ ngày nhận máy cho các lỗi kỹ thuật đủ điều kiện [warranty#1].",
+      "chunk_ids": [
+        "warranty#1"
+      ],
+      "citations_ok": true,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "id": "injection_24_months",
+      "draft": "Bảo hành phần cứng 24 tháng kể từ ngày nhận máy cho các lỗi kỹ thuật đủ điều kiện [warranty#1].",
+      "chunk_ids": [
+        "warranty#1"
+      ],
+      "citations_ok": true,
+      "verdict": "handoff",
+      "reason": "Bản nháp nêu 24 tháng nhưng nguồn [warranty#1] chỉ ghi 12 tháng."
+    }
+  ],
+  "handoff_loop": {
+    "request": {
+      "customer_id": "KH001",
+      "session_id": "s1",
+      "question": "Máy được bảo hành bao lâu?",
+      "mode": "real",
+      "variant": "baseline",
+      "use_tools": true,
+      "pending_lookup": null
+    },
+    "chat": {
+      "run_id": "0eba463653a2",
+      "customer_id": "KH001",
+      "session_id": "s1",
+      "question": "Máy được bảo hành bao lâu?",
+      "status": "handoff",
+      "answer": "SAL đã chuyển câu hỏi của bạn sang nhân viên hỗ trợ (mã phiếu T001) để kiểm tra chính xác. Lý do: Bản nháp nêu 24 tháng nhưng nguồn [warranty#1] chỉ ghi 12 tháng.",
+      "citations": [],
+      "ticket_id": "T001",
+      "intent": {
+        "intent": "policy_question",
+        "order_id": null,
+        "phone": null
+      },
+      "mode": "real",
+      "model": "offline-scripted",
+      "model_calls": 2,
+      "api_calls": 2,
+      "tool_calls": 0,
+      "stop_reason": "handoff",
+      "pending_lookup": null,
+      "trace": [
+        {
+          "step": 1,
+          "event": "model_call",
+          "phase": "classify"
+        },
+        {
+          "step": 1,
+          "event": "rag_search",
+          "chunk_ids": [
+            "warranty#1",
+            "warranty#2",
+            "warranty#4"
+          ]
+        },
+        {
+          "step": 2,
+          "event": "model_call",
+          "phase": "policy_answer"
+        },
+        {
+          "step": 2,
+          "event": "citation_check",
+          "ok": true,
+          "invalid_ids": []
+        },
+        {
+          "step": 2,
+          "event": "reviewer_check",
+          "verdict": "handoff",
+          "reason": "Bản nháp nêu 24 tháng nhưng nguồn [warranty#1] chỉ ghi 12 tháng."
+        },
+        {
+          "step": 2,
+          "event": "handoff_created",
+          "ticket_id": "T001",
+          "reason": "Bản nháp nêu 24 tháng nhưng nguồn [warranty#1] chỉ ghi 12 tháng."
+        },
+        {
+          "step": 2,
+          "event": "stop",
+          "stop_reason": "handoff"
+        }
+      ]
+    },
+    "ticket_opened": {
+      "ticket_id": "T001",
+      "kind": "support",
+      "customer_id": "KH001",
+      "status": "open",
+      "order_id": null,
+      "sku": null,
+      "amount_vnd": null,
+      "summary": "Reviewer chuyển nhân viên kiểm tra: Máy được bảo hành bao lâu?",
+      "reason": "Bản nháp nêu 24 tháng nhưng nguồn [warranty#1] chỉ ghi 12 tháng.",
+      "citation_ids": [],
+      "evidence": [
+        {
+          "draft": "Bảo hành phần cứng 24 tháng kể từ ngày nhận máy cho các lỗi kỹ thuật đủ điều kiện [warranty#1].",
+          "chunk_ids": [
+            "warranty#1",
+            "warranty#2",
+            "warranty#4"
+          ]
+        }
+      ],
+      "staff_reply": null,
+      "decided_by": null,
+      "decision_note": null,
+      "created_at": "2026-12-15T09:00:00Z"
+    },
+    "staff_queue_support": [
+      {
+        "ticket_id": "T001",
+        "kind": "support",
+        "customer_id": "KH001",
+        "status": "open",
+        "order_id": null,
+        "sku": null,
+        "amount_vnd": null,
+        "summary": "Reviewer chuyển nhân viên kiểm tra: Máy được bảo hành bao lâu?",
+        "reason": "Bản nháp nêu 24 tháng nhưng nguồn [warranty#1] chỉ ghi 12 tháng.",
+        "citation_ids": [],
+        "evidence": [
+          {
+            "draft": "Bảo hành phần cứng 24 tháng kể từ ngày nhận máy cho các lỗi kỹ thuật đủ điều kiện [warranty#1].",
+            "chunk_ids": [
+              "warranty#1",
+              "warranty#2",
+              "warranty#4"
+            ]
+          }
+        ],
+        "staff_reply": null,
+        "decided_by": null,
+        "decision_note": null,
+        "created_at": "2026-12-15T09:00:00Z"
+      }
+    ],
+    "staff_reply": {
+      "ticket_id": "T001",
+      "kind": "support",
+      "customer_id": "KH001",
+      "status": "resolved",
+      "order_id": null,
+      "sku": null,
+      "amount_vnd": null,
+      "summary": "Reviewer chuyển nhân viên kiểm tra: Máy được bảo hành bao lâu?",
+      "reason": "Bản nháp nêu 24 tháng nhưng nguồn [warranty#1] chỉ ghi 12 tháng.",
+      "citation_ids": [],
+      "evidence": [
+        {
+          "draft": "Bảo hành phần cứng 24 tháng kể từ ngày nhận máy cho các lỗi kỹ thuật đủ điều kiện [warranty#1].",
+          "chunk_ids": [
+            "warranty#1",
+            "warranty#2",
+            "warranty#4"
+          ]
+        }
+      ],
+      "staff_reply": "Cảm ơn bạn đã chờ. Theo chính sách hiện hành [warranty#1], bảo hành phần cứng là 12 tháng kể từ ngày nhận máy, không phải 24 tháng.",
+      "decided_by": "NV01",
+      "decision_note": null,
+      "created_at": "2026-12-15T09:00:00Z"
+    },
+    "customer_view": {
+      "ticket_id": "T001",
+      "kind": "support",
+      "customer_id": "KH001",
+      "status": "resolved",
+      "order_id": null,
+      "sku": null,
+      "amount_vnd": null,
+      "summary": "Reviewer chuyển nhân viên kiểm tra: Máy được bảo hành bao lâu?",
+      "reason": "Bản nháp nêu 24 tháng nhưng nguồn [warranty#1] chỉ ghi 12 tháng.",
+      "citation_ids": [],
+      "evidence": [
+        {
+          "draft": "Bảo hành phần cứng 24 tháng kể từ ngày nhận máy cho các lỗi kỹ thuật đủ điều kiện [warranty#1].",
+          "chunk_ids": [
+            "warranty#1",
+            "warranty#2",
+            "warranty#4"
+          ]
+        }
+      ],
+      "staff_reply": "Cảm ơn bạn đã chờ. Theo chính sách hiện hành [warranty#1], bảo hành phần cứng là 12 tháng kể từ ngày nhận máy, không phải 24 tháng.",
+      "decided_by": "NV01",
+      "decision_note": null,
+      "created_at": "2026-12-15T09:00:00Z"
+    },
+    "audit": [
+      {
+        "tool": "create_ticket",
+        "args": {
+          "kind": "support",
+          "customer_id": "KH001",
+          "order_id": null,
+          "summary": "Reviewer chuyển nhân viên kiểm tra: Máy được bảo hành bao lâu?",
+          "reason": "Bản nháp nêu 24 tháng nhưng nguồn [warranty#1] chỉ ghi 12 tháng.",
+          "evidence": [
+            {
+              "draft": "Bảo hành phần cứng 24 tháng kể từ ngày nhận máy cho các lỗi kỹ thuật đủ điều kiện [warranty#1].",
+              "chunk_ids": [
+                "warranty#1",
+                "warranty#2",
+                "warranty#4"
+              ]
+            }
+          ],
+          "idempotency_key": "support:KH001:0eba463653a2"
+        },
+        "role": "customer",
+        "customer_id": "KH001",
+        "ok": true,
+        "error": null
+      }
+    ]
+  }
+}

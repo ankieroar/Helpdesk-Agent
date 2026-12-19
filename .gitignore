@@ -17,3 +17,5 @@ __pycache__/
 
 # Course materials and local docs
 /docs/
+
+.devcontainer/
