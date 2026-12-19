@@ -1,0 +1,20 @@
+[
+    {"customer_id": "KH001", "customer_name": "Nguyen Van A", "phone_no": "0000000001"},
+    {"customer_id": "KH002", "customer_name": "Nguyen Van B", "phone_no": "0000000002"},
+    {"customer_id": "KH003", "customer_name": "Nguyen Van C", "phone_no": "0000000003"},
+    {"customer_id": "KH004", "customer_name": "Nguyen Van D", "phone_no": "0000000004"},
+    {"customer_id": "KH005", "customer_name": "Nguyen Van E", "phone_no": "0000000005"},
+    {"customer_id": "KH006", "customer_name": "Nguyen Van F", "phone_no": "0000000006"},
+    {"customer_id": "KH007", "customer_name": "Nguyen Van G", "phone_no": "0000000007"},
+    {"customer_id": "KH008", "customer_name": "Nguyen Van H", "phone_no": "0000000008"},
+    {"customer_id": "KH009", "customer_name": "Nguyen Van I", "phone_no": "0000000009"},
+    {"customer_id": "KH010", "customer_name": "Nguyen Van J", "phone_no": "0000000010"},
+    {"customer_id": "KH011", "customer_name": "Nguyen Van K", "phone_no": "0000000011"},
+    {"customer_id": "KH012", "customer_name": "Nguyen Van L", "phone_no": "0000000012"},
+    {"customer_id": "KH013", "customer_name": "Nguyen Van M", "phone_no": "0000000013"},
+    {"customer_id": "KH014", "customer_name": "Nguyen Van N", "phone_no": "0000000014"},
+    {"customer_id": "KH015", "customer_name": "Nguyen Van O", "phone_no": "0000000015"},
+    {"customer_id": "KH016", "customer_name": "Nguyen Van P", "phone_no": "0000000016"},
+    {"customer_id": "KH017", "customer_name": "Nguyen Van Q", "phone_no": "0000000017"},
+    {"customer_id": "KH018", "customer_name": "Nguyen Van R", "phone_no": "0000000018"}
+]
