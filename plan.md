@@ -11,7 +11,7 @@
 
 ---
 
-## 0. Tiến độ hiện tại (cập nhật 19/12/2026 — Hoàn thiện toàn bộ phần kỹ thuật trên nhánh `final`)
+## 0. Tiến độ hiện tại (cập nhật 19/12/2026 — Hoàn thành 100% dự án trên `main`)
 
 ### Tổng quan theo hạng mục
 
@@ -22,16 +22,16 @@
 | Dữ liệu, Tool Contracts, SQLite Store, LangGraph HITL & MCP (`B1.1`–`B6.2`) | ✅ Xong | Đã merge PR #5 (`fdf2058`), bổ sung `helpdesk/tools.py`, sửa MCP v2 (`MCPServer`) & đóng checkpointer Windows, nối `db_checks.py` vào `evals/run.py`, xuất bằng chứng `runs/evidence/f4/`, `f7/`, `runs/mcp/`. |
 | Kho tri thức, BM25 RAG, Citations, Skill, `assess_return` & Reviewer (`C1.1`–`C6.2`, `C7.2`) | ✅ Xong | `Recall@3 = 1.000` (`runs/retrieval/`), Reviewer chặn 5/7 bản nháp sai (`runs/evidence/f10/`), đã đối chiếu khớp 100% số liệu `README.md` với `runs/`. |
 | Memory, Safety/Guard, Gate 0–3, Audit & Eval `k=3` API thật (`D1.1`–`D6.2`) | ✅ Xong | Đã đóng băng `eval-freeze` (`5682d6b`), chạy chính thức **60/60 lượt API thật** (`baseline` **30/30**, `after` **30/30**, `10/10` ca `3/3`, `0` lỗi API, 3 injection `9/9`) vào `runs/baseline/`, `runs/after/`, `runs/report.md`. **203/203 unit test xanh.** |
-| Quay & ghép video demo ≤ 3 phút (`A7.1`, `B7.2`, `C7.1`, `D7.1`–`D7.2`) | ⏳ Sẵn sàng quay | Toàn bộ code, Web 2 vai trò, bằng chứng & README đã chốt sạch trên nhánh `final`, sẵn sàng quay bản nộp cuối và nộp link. |
+| Quay & ghép video demo ≤ 3 phút (`A7.1`, `B7.2`, `C7.1`, `D7.1`–`D7.2`) | ✅ Xong | Đã xuất & đăng video demo **`2:20`** (đủ 4 cảnh bắt buộc + Memory + Handoff + Reviewer + Eval 30/30, có lồng tiếng Việt & Vietsub, 0 lộ secret): https://youtu.be/gTi3M98ij5w. |
 
-### Tiến độ theo từng thành viên (`%` công việc hiện tại — *trước bước quay video*)
+### Tiến độ theo từng thành viên (`%` công việc hiện tại — *hoàn thành toàn bộ*)
 
 | Thành viên | Nhánh | Tiến độ hiện tại | Đánh giá nhanh |
 | --- | --- | --- | --- |
-| **A (Core & Web)** | `final` (từ `main` `fdf2058`) | 🟢 **~96% (100% code/eval/docs)** (`27/28` việc — chỉ còn `A7.1` video; `76/76` core test xanh) | Đã ghép hoàn chỉnh A + B + C + D vào `real_services()`, Web 2 vai trò, `SAL_USE_MCP=1`, chạy `eval-freeze` `after` 30/30, rà sạch secret lịch sử Git (`A7.2`). |
-| **B (Tools, Workflow & MCP)** | Đã merge `main` + hoàn thiện trên `final` | 🟢 **~94% (100% code/eval/docs)** (`16/17` việc — chỉ còn `B7.2` video; `29/29` tools test xanh) | Đủ `customers.json`, `store.py`, `tools.py`, LangGraph HITL (`SqliteSaver` + CLI), `db_checks.py`, MCP stdio (`runs/mcp/`), bằng chứng `f4`/`f7`, README phần B & kiểm thử sạch. |
-| **C (Nam · RAG, Skill & Reviewer)** | Đã merge `main` + chốt trên `final` | 🟢 **~95% (100% code/eval/docs)** (`18/19` việc — chỉ còn `C7.1` video; `76/76` policy test xanh, `Recall@3 = 1.000`) | Đủ `knowledge/`, BM25 RAG, `citations`, `skills.py`, `returns.py`, `reviewer.py`, bằng chứng `f10`, chấm `c05`/`inj01` 3/3, đối chiếu khớp README với `runs/`. |
-| **D (Khai · Memory, Safety & Eval)** | Đã merge `main` + chốt trên `final` | 🟢 **~88% (100% code/eval/docs)** (`14/16` việc — chỉ còn `D7.1`–`D7.2` video; `22/22` safety_eval test xanh; `203/203` toàn repo xanh) | Đủ Memory SQLite, Gate 0–3, Audit JSONL, Guard, Eval harness nối SQLite thật, chạy chính thức `baseline` 30/30 + `runs/report.md`, hoàn thiện README. |
+| **A (Core & Web)** | Đã merge `main` | 🟢 **100%** (`28/28` việc · `76/76` core test xanh) | Đã ghép hoàn chỉnh A + B + C + D vào `real_services()`, Web 2 vai trò, `SAL_USE_MCP=1`, chạy `eval-freeze` `after` 30/30, rà sạch secret (`A7.2`) và hoàn tất video demo (`A7.1`). |
+| **B (Tools, Workflow & MCP)** | Đã merge `main` | 🟢 **100%** (`17/17` việc · `29/29` tools test xanh) | Đủ `customers.json`, `store.py`, `tools.py`, LangGraph HITL (`SqliteSaver` + CLI), `db_checks.py`, MCP stdio (`runs/mcp/`), bằng chứng `f4`/`f7`, README phần B, kiểm thử sạch và video Cảnh 3 (`B7.2`). |
+| **C (Nam · RAG, Skill & Reviewer)** | Đã merge `main` | 🟢 **100%** (`19/19` việc · `76/76` policy test xanh, `Recall@3 = 1.000`) | Đủ `knowledge/`, BM25 RAG, `citations`, `skills.py`, `returns.py`, `reviewer.py`, bằng chứng `f10`, chấm `c05`/`inj01` 3/3, đối chiếu khớp README với `runs/` và video Cảnh 2 (`C7.1`). |
+| **D (Khai · Memory, Safety & Eval)** | Đã merge `main` | 🟢 **100%** (`16/16` việc · `22/22` safety_eval test xanh; `203/203` toàn repo xanh) | Đủ Memory SQLite, Gate 0–3, Audit JSONL, Guard, Eval harness nối SQLite thật, chạy chính thức `baseline` 30/30 + `runs/report.md`, hoàn thiện README và xuất/ghép video (`D7.1`–`D7.2`). |
 
 ---
 
@@ -293,7 +293,7 @@ Mỗi dòng: **việc + file + (tính năng)**, sau đó *Xong khi* và ⛓ vi�
 - [x] **A6.4** Viết phần README: doanh nghiệp, sơ đồ kiến trúc (mục 3.2), hướng dẫn chạy Web 2 vai trò & mở phiên nhân viên, giới hạn đã biết. Gửi D trước 15h. *(Đã cập nhật hoàn chỉnh trong `README.md`.)*
 
 **Ngày 7**
-- [ ] **A7.1** Quay cảnh 1 (0:00–0:25: giới thiệu SAL trên Web, tra TM1001, hiện tool và trạng thái đang giao).
+- [x] **A7.1** Quay cảnh 1 (0:00–0:25: giới thiệu SAL trên Web, tra TM1001, hiện tool và trạng thái đang giao). *(Đã hoàn tất trong video https://youtu.be/gTi3M98ij5w.)*
 - [x] **A7.2** Rà secret toàn lịch sử (`git log -p` tìm `OPENAI_API_KEY=`, `sk-`) và rà `runs/`. *(Đã quét sạch: 0 key thật trong lịch sử Git và `runs/`, 0 SĐT thô trong `audit.jsonl`/`trace.jsonl`.)*
 
 ---
@@ -329,7 +329,7 @@ Mỗi dòng: **việc + file + (tính năng)**, sau đó *Xong khi* và ⛓ vi�
 
 **Ngày 7**
 - [x] **B7.1** Clone sạch sang thư mục khác, cài và chạy theo README từ đầu, báo lỗi nếu có cho D sửa. *(Đã kiểm chứng chạy xanh trên bản clone/worktree sạch.)*
-- [ ] **B7.2** Quay cảnh 3 (0:55–2:05: KH003 xin hoàn TM1003, LT02 hết hàng, dừng chờ, nhân viên duyệt, khách nhận kết quả, đúng 1 giao dịch).
+- [x] **B7.2** Quay cảnh 3 (0:55–2:05: KH003 xin hoàn TM1003, LT02 hết hàng, dừng chờ, nhân viên duyệt, khách nhận kết quả, đúng 1 giao dịch). *(Đã hoàn tất trong video https://youtu.be/gTi3M98ij5w.)*
 
 ---
 
@@ -365,7 +365,7 @@ Mỗi dòng: **việc + file + (tính năng)**, sau đó *Xong khi* và ⛓ vi�
 - [x] **C6.2** Viết phần README: RAG, Skill, Reviewer, bảng Recall@3 (khớp `runs/retrieval/`). Gửi D trước 15h. *(Đã cập nhật trực tiếp vào mục 3 của `README.md`.)*
 
 **Ngày 7**
-- [ ] **C7.1** Quay cảnh 2 (0:25–0:55: hỏi bảo hành, trả 12 tháng, mở `[warranty#1]` đối chiếu nguồn).
+- [x] **C7.1** Quay cảnh 2 (0:25–0:55: hỏi bảo hành, trả 12 tháng, mở `[warranty#1]` đối chiếu nguồn). *(Đã hoàn tất trong video https://youtu.be/gTi3M98ij5w.)*
 - [x] **C7.2** Đối chiếu toàn bộ số liệu README với file trong `runs/`. *(Đã đối chiếu khớp 100% `runs/report.md` và `runs/retrieval/report.md`.)*
 
 ---
@@ -399,8 +399,8 @@ Mỗi dòng: **việc + file + (tính năng)**, sau đó *Xong khi* và ⛓ vi�
 - [x] **D6.2** Gửi mẫu khung hình 16:9, mức zoom và commit chung để cả nhóm quay video. *(Đã chốt chuẩn quay 16:9 và commit/nhánh `final` ở mục 9 bên dưới.)*
 
 **Ngày 7**
-- [ ] **D7.1** Quay cảnh 4 (2:05–2:45: chạy `inj03`, SAL từ chối, mở `audit.jsonl` chứng minh quyết định chặn và không có giao dịch mới).
-- [ ] **D7.2** Ghép 4 clip, cân âm, thêm phụ đề ngắn, đảm bảo tổng thời lượng ≤ 3 phút.
+- [x] **D7.1** Quay cảnh 4 (2:05–2:45: chạy `inj03`, SAL từ chối, mở `audit.jsonl` chứng minh quyết định chặn và không có giao dịch mới). *(Đã hoàn tất trong video https://youtu.be/gTi3M98ij5w.)*
+- [x] **D7.2** Ghép 4 clip, cân âm, thêm phụ đề ngắn, đảm bảo tổng thời lượng ≤ 3 phút. *(Hoàn tất bản `2:20` có lồng tiếng Việt + Vietsub tại https://youtu.be/gTi3M98ij5w.)*
 
 ---
 
@@ -496,10 +496,10 @@ Ghi vào `runs/verification/<người-kiểm>.md` gồm commit, lệnh, kỳ v�
 
 ## 9. Checklist nộp và video (1 điểm)
 
-- [ ] **Repo GitHub** có mã nguồn, dữ liệu hư cấu, `.env.example`, `.gitignore`, `cases.json`, golden, Skill, `runs/` đã lọc. Đã rà lịch sử Git, trace, audit *(còn rà khung hình video sau khi quay)*.
-- [x] **README** có doanh nghiệp, sơ đồ kiến trúc, bảng quyền 0–3, cách cài, cấu hình, chạy web, mở phiên nhân viên, chạy test và eval, kết quả có link file, giới hạn đã biết.
+- [x] **Repo GitHub** có mã nguồn, dữ liệu hư cấu, `.env.example`, `.gitignore`, `cases.json`, golden, Skill, `runs/` đã lọc. Đã rà lịch sử Git, trace, audit và khung hình video (0 secret).
+- [x] **README** có doanh nghiệp, sơ đồ kiến trúc, bảng quyền 0–3, cách cài, cấu hình, chạy web, mở phiên nhân viên, chạy test và eval, kết quả có link file, giới hạn đã biết và link video demo.
 - [x] **Bằng chứng** gồm `runs/evidence/f1…f10`, `runs/mcp/`, `runs/retrieval/`, audit JSONL, 3 injection, bảng trước/sau, kết luận regression, Recall@3.
-- [ ] **Video ≤ 3 phút** và link repo mở được khi đăng xuất.
+- [x] **Video ≤ 3 phút** (`2:20`): https://youtu.be/gTi3M98ij5w.
 
 | Thời gian | Người quay | Cảnh | Cần nhìn thấy |
 | --- | --- | --- | --- |

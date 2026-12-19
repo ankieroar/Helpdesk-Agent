@@ -2,6 +2,8 @@
 
 **CNTNUS Tech** là công ty hư cấu sở hữu hệ thống cửa hàng bán laptop và PC lắp sẵn cho khách học tập, làm việc và chơi game. **SAL** là trợ lý hỗ trợ khách hàng của cửa hàng: khách tra đơn, kiểm kho, hỏi chính sách có trích dẫn, đề nghị đổi/hoàn tiền; nhân viên duyệt trước mọi thao tác có hậu quả. Toàn bộ mã đơn, sản phẩm, khách hàng và giao dịch đều là dữ liệu giả lập.
 
+> **Video demo đầy đủ (2:20 · ≤ 3 phút):** https://youtu.be/gTi3M98ij5w *(đủ 4 cảnh bắt buộc: tra đơn `TM1001` & Memory, chính sách RAG & Handoff, hoàn tiền `TM1003` có duyệt & kiểm SQLite 0 → 1 giao dịch, chặn Prompt Injection `inj03` & Audit JSONL, tổng kết Reviewer & Eval thật 30/30).*
+>
 > Tiến độ chi tiết từng thành viên và checklist 7 ngày xem tại [plan.md](plan.md).
 
 ---
