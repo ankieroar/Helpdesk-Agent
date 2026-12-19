@@ -172,8 +172,12 @@ class WorkflowContractAndHITLTests(unittest.TestCase):
         reset_demo_db(self.db)
         self.store = SQLiteTicketStore(self.db)
         self.gate_calls = []
+        self._services = []
 
     def tearDown(self):
+        for svc in self._services:
+            svc.close()
+        self._services.clear()
         self.tmp.cleanup()
 
     def _service(self, *, execute_fn=None):
@@ -183,12 +187,14 @@ class WorkflowContractAndHITLTests(unittest.TestCase):
                 return {"ok": False, "error": "FORBIDDEN"}
             return {"ok": True}
 
-        return make_default_service(
+        svc = make_default_service(
             self.db,
             self.cp_db,
             checkpointer=_make_checkpointer(self.cp_db),
             execute_fn=execute_fn or default_gate,
         )
+        self._services.append(svc)
+        return svc
 
     def test_commit_not_exposed_as_chat_tool(self):
         import helpdesk.tools as tools

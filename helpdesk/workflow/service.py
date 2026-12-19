@@ -19,9 +19,19 @@ def _to_plain_dict(obj: Any) -> dict[str, Any]:
 class WorkflowService:
     """High-level API used by Agent, Web staff console, and fallback CLI."""
 
-    def __init__(self, graph: Any, ticket_store: SQLiteTicketStore):
+    def __init__(self, graph: Any, ticket_store: SQLiteTicketStore, *, checkpointer: Any = None):
         self.graph = graph
         self.ticket_store = ticket_store
+        self._checkpointer = checkpointer
+
+    def close(self) -> None:
+        """Close the underlying SQLite checkpointer connection if owned (Windows cleanup)."""
+        conn = getattr(self._checkpointer, "conn", None)
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
 
     def start(
         self,
@@ -200,7 +210,7 @@ def make_default_service(
         save_decision=store.save_decision,
         checkpointer=saver,
     )
-    return WorkflowService(graph=graph, ticket_store=store)
+    return WorkflowService(graph=graph, ticket_store=store, checkpointer=saver)
 
 
 _DEFAULT_SERVICE: WorkflowService | None = None

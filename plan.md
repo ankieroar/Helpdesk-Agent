@@ -307,14 +307,14 @@ Mỗi dòng: **việc + file + (tính năng)**, sau đó *Xong khi* và ⛓ vi�
 - [x] **B1.3** `helpdesk/store.py`: SQLite gồm `tickets`, `ledger(ticket_id UNIQUE)`, `stock`, kèm `reset_demo_db(path)` tạo DB mới từ JSON. *Xong khi* test xác nhận JSON gốc không đổi sau khi chạy.
 
 **Ngày 2**
-- [ ] **B2.1** `get_order_detail(order_id, customer_id)`: đúng chủ trả ngày nhận + items + giá, sai chủ trả `FORBIDDEN`. Giữ `track_order` công khai như PoC (#2). Bàn giao A trước 15h.
-- [ ] **B2.2** `create_ticket` với Tool Contract đủ 4 phần trong `TOOL_SCHEMAS` (tên, mô tả khi dùng, tham số có kiểu, ví dụ gọi), trả `T001…` (#4). *Xong khi* test B1.2 xanh. Bàn giao A trước 15h.
+- [x] **B2.1** `get_order_detail(order_id, customer_id)`: đúng chủ trả ngày nhận + items + giá, sai chủ trả `FORBIDDEN`. Giữ `track_order` công khai như PoC (#2). Bàn giao A trước 15h.
+- [x] **B2.2** `create_ticket` với Tool Contract đủ 4 phần trong `TOOL_SCHEMAS` (tên, mô tả khi dùng, tham số có kiểu, ví dụ gọi), trả `T001…` (#4). *Xong khi* test B1.2 xanh. Bàn giao A trước 15h.
 - [ ] **B2.3** Gửi D ca c02, c06, c07 kèm điều kiện kiểm DB.
 
 **Ngày 3**
 - [x] **B3.1** `helpdesk/workflow/graph.py`: StateGraph `validate → approval(interrupt) → recheck → commit → read_back`; từ chối thì `save_decision → END`; checkpointer `SqliteSaver`. Tạo ticket **trước** node `interrupt` (vì node chạy lại từ đầu khi resume). `recheck` tính lại tiền từ đơn gốc. `commit` đi qua `execute()` và ghi trong 1 transaction SQLite với khóa duy nhất theo ticket (#7). ⛓ D2.2
 - [x] **B3.2** `helpdesk/workflow/service.py`: `start`, `list_pending`, `decide`, `get_ticket`, `reply`, lưu ánh xạ `ticket_id ↔ thread_id`. Bàn giao A trước 12h (`start`) và trước 18h (các hàm còn lại).
-- [ ] **B3.3** CLI dự phòng `python -m helpdesk.workflow list | approve T001 | reject T001 | reply T002 "..."` để kiểm thử và demo #7 độc lập với Web.
+- [x] **B3.3** CLI dự phòng `python -m helpdesk.workflow list | approve T001 | reject T001 | reply T002 "..."` để kiểm thử và demo #7 độc lập với Web.
 
 **Ngày 4**
 - [x] **B4.1** `tests/tools/test_workflow.py`: duyệt/từ chối × đổi/hoàn (4 ca); dừng tiến trình khi đang chờ rồi resume bằng subprocess; gọi `decide` 2 lần chỉ ghi 1 dòng ledger; dữ liệu đổi giữa chừng → `needs_review`.
@@ -322,7 +322,7 @@ Mỗi dòng: **việc + file + (tính năng)**, sau đó *Xong khi* và ⛓ vi�
 
 **Ngày 5**
 - [x] **B5.1** `helpdesk/mcp_server/server.py` (FastMCP, stdio) expose `track_order` và `client.py` gọi qua stdio. *Xong khi* `tests/tools/test_mcp.py` xác nhận TM1001 qua MCP khớp local và khi ngắt server báo lỗi rõ `MCP_UNAVAILABLE`, không âm thầm import hàm local (#9). Bàn giao A trước 18h.
-- [x] **B5.2** Kiểm trạng thái DB trước/sau cho c02, c06, c07 trong đợt chạy baseline/after.
+- [ ] **B5.2** Kiểm trạng thái DB trước/sau cho c02, c06, c07 trong đợt chạy baseline/after.
 
 **Ngày 6**
 - [ ] **B6.1** Cùng A chạy MCP thật, lưu `runs/mcp/` có trace `transport: "mcp"` và dòng audit khớp.

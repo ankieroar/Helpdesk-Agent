@@ -8,15 +8,18 @@ from helpdesk.tools import track_order as _track_order_tool
 
 
 def create_server():
-    """Build a FastMCP server exposing the public track_order lookup tool."""
+    """Build an MCP stdio server exposing the public track_order lookup tool."""
     try:
-        from mcp.server.fastmcp import FastMCP
-    except ImportError as exc:
-        raise RuntimeError(
-            "Cần cài package mcp (có trong requirements.txt) để chạy FastMCP server."
-        ) from exc
+        from mcp.server.mcpserver import MCPServer as _MCPServer
+    except ImportError:
+        try:
+            from mcp.server.fastmcp import FastMCP as _MCPServer  # type: ignore[no-redef]
+        except ImportError as exc:
+            raise RuntimeError(
+                "Cần cài package mcp (có trong requirements.txt) để chạy MCP server."
+            ) from exc
 
-    mcp = FastMCP("sal-order-tools")
+    mcp = _MCPServer("sal-order-tools")
     db_override = os.getenv("HELPDESK_DB") or None
 
     @mcp.tool()
