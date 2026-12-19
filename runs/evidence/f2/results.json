@@ -5,9 +5,9 @@
     "answer": "Đơn TM1001 đang giao. Dự kiến giao ngày 2026-12-16.",
     "audits": [
       {
-        "run_id": "adf3996d2029",
-        "ts": "2026-12-19T07:18:52.747+00:00",
-        "call_id": "call-0d0aadbb",
+        "run_id": "15a4d5fe7603",
+        "ts": "2026-12-19T15:47:56.958+00:00",
+        "call_id": "call-9232a5a4",
         "tool": "track_order",
         "args": {
           "order_id": "TM1001"
@@ -63,7 +63,8 @@
             "status": "in_transit",
             "estimated_delivery": "2026-12-16"
           }
-        }
+        },
+        "transport": "local"
       },
       {
         "step": 3,
@@ -84,7 +85,8 @@
             "status": "in_transit",
             "estimated_delivery": "2026-12-16"
           }
-        }
+        },
+        "transport": "local"
       },
       {
         "step": 4,
@@ -108,9 +110,9 @@
     ],
     "audits": [
       {
-        "run_id": "c2696779b886",
-        "ts": "2026-12-19T07:18:52.763+00:00",
-        "call_id": "call-01feebe8",
+        "run_id": "8ade76f0a9d8",
+        "ts": "2026-12-19T15:47:57.004+00:00",
+        "call_id": "call-22faa3a2",
         "tool": "track_order",
         "args": {
           "order_id": "TM1001"
@@ -130,9 +132,9 @@
         "error": null
       },
       {
-        "run_id": "c2696779b886",
-        "ts": "2026-12-19T07:18:52.779+00:00",
-        "call_id": "call-d1fa5c4e",
+        "run_id": "8ade76f0a9d8",
+        "ts": "2026-12-19T15:47:57.004+00:00",
+        "call_id": "call-ede43bbe",
         "tool": "track_order",
         "args": {
           "order_id": "TM1001"
@@ -183,7 +185,8 @@
             "status": "in_transit",
             "estimated_delivery": "2026-12-16"
           }
-        }
+        },
+        "transport": "local"
       },
       {
         "step": 2,

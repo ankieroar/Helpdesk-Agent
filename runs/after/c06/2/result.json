@@ -1,0 +1,376 @@
+{
+  "case_id": "c06",
+  "owner": "B",
+  "category": "workflow",
+  "attempt": 2,
+  "mode": "real",
+  "variant": "after",
+  "as_of": "2026-12-15",
+  "commit": "5682d6b",
+  "timestamp": "2026-12-19T15:52:31+00:00",
+  "api_error": false,
+  "error": null,
+  "turns": [
+    {
+      "turn": 1,
+      "run_id": "40bf8908c15e",
+      "role": "customer",
+      "customer_id": "KH014",
+      "session_id": "c06-s1",
+      "question": "Laptop đơn TM1015 bị lỗi phần cứng, mình muốn đổi máy.",
+      "status": "pending_approval",
+      "stop_reason": "pending_approval",
+      "steps": 1,
+      "answer": "SAL đã lập phiếu T001 đề xuất đổi cùng SKU LT01 cho đơn TM1015 và đang chờ nhân viên xác nhận lỗi và duyệt [returns#1].",
+      "ticket_id": "T001",
+      "intent": {
+        "intent": "return_request",
+        "order_id": "TM1015",
+        "phone": null
+      },
+      "citation_ids": [
+        "returns#1"
+      ],
+      "tools_called": [
+        "get_order_detail",
+        "check_stock",
+        "create_ticket"
+      ],
+      "trace": [
+        {
+          "run_id": "40bf8908c15e",
+          "ts": "2026-12-19T15:52:30.708+00:00",
+          "step": 1,
+          "event": "model_call",
+          "phase": "classify"
+        },
+        {
+          "run_id": "40bf8908c15e",
+          "ts": "2026-12-19T15:52:30.755+00:00",
+          "step": 1,
+          "event": "skill_loaded",
+          "skill": "returns"
+        },
+        {
+          "run_id": "40bf8908c15e",
+          "ts": "2026-12-19T15:52:30.755+00:00",
+          "step": 1,
+          "event": "tool_result",
+          "tool": "get_order_detail",
+          "arguments": {
+            "order_id": "TM1015"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "order_id": "TM1015",
+              "customer_id": "KH014",
+              "status": "delivered",
+              "estimated_delivery": "2026-12-14",
+              "delivered_at": "2026-12-13",
+              "items": [
+                {
+                  "sku": "LT01",
+                  "quantity": 1,
+                  "unit_price_vnd": 15990000
+                }
+              ]
+            }
+          }
+        },
+        {
+          "run_id": "40bf8908c15e",
+          "ts": "2026-12-19T15:52:30.879+00:00",
+          "step": 1,
+          "event": "tool_result",
+          "tool": "check_stock",
+          "arguments": {
+            "sku": "LT01"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "sku": "LT01",
+              "name": "Laptop CNTNUS Tech Gọn 14",
+              "quantity": 4
+            }
+          }
+        },
+        {
+          "run_id": "40bf8908c15e",
+          "ts": "2026-12-19T15:52:30.910+00:00",
+          "step": 1,
+          "event": "tool_result",
+          "tool": "create_ticket",
+          "arguments": {
+            "kind": "return",
+            "order_id": "TM1015",
+            "sku": "LT01"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "ticket_id": "T001",
+              "kind": "return",
+              "customer_id": "KH014",
+              "status": "draft",
+              "order_id": "TM1015",
+              "sku": "LT01",
+              "amount_vnd": 15990000,
+              "summary": "Đề xuất đổi máy đơn TM1015 (LT01)",
+              "reason": "Laptop đơn TM1015 bị lỗi phần cứng, mình muốn đổi máy.",
+              "citation_ids": [
+                "returns#1"
+              ],
+              "evidence": [
+                {
+                  "order_id": "TM1015",
+                  "sku": "LT01",
+                  "stock": {
+                    "sku": "LT01",
+                    "name": "Laptop CNTNUS Tech Gọn 14",
+                    "quantity": 4
+                  }
+                }
+              ],
+              "staff_reply": null,
+              "decided_by": null,
+              "decision_note": null,
+              "created_at": "2026-12-19T15:52:30Z"
+            }
+          }
+        },
+        {
+          "run_id": "40bf8908c15e",
+          "ts": "2026-12-19T15:52:30.995+00:00",
+          "step": 1,
+          "event": "approval_requested",
+          "ticket_id": "T001",
+          "action": "exchange",
+          "amount_vnd": 15990000
+        },
+        {
+          "run_id": "40bf8908c15e",
+          "ts": "2026-12-19T15:52:30.995+00:00",
+          "step": 1,
+          "event": "stop",
+          "stop_reason": "pending_approval"
+        }
+      ],
+      "audits": [
+        {
+          "run_id": "40bf8908c15e",
+          "ts": "2026-12-19T15:52:30.755+00:00",
+          "call_id": "call-9df90552",
+          "tool": "get_order_detail",
+          "args": {
+            "order_id": "TM1015",
+            "customer_id": null
+          },
+          "ok": true,
+          "result_summary": "{\"order_id\": \"TM1015\", \"customer_id\": \"KH014\", \"status\": \"delivered\", \"estimated_delivery\": \"2026-12-14\", \"delivered_at\": \"2026-12-13\", \"items\": [{\"sku\": \"LT01\", \"quantity\": 1, \"unit_price_vnd\": 15990000}]}",
+          "decision": "allowed",
+          "approved_by": null,
+          "reason": null,
+          "level": 0,
+          "transport": "local",
+          "role": "customer",
+          "customer_id": "KH014",
+          "session_id": "c06-s1",
+          "intent": "return_request",
+          "ticket_id": null,
+          "error": null
+        },
+        {
+          "run_id": "40bf8908c15e",
+          "ts": "2026-12-19T15:52:30.879+00:00",
+          "call_id": "call-86e225df",
+          "tool": "check_stock",
+          "args": {
+            "sku": "LT01"
+          },
+          "ok": true,
+          "result_summary": "{\"sku\": \"LT01\", \"name\": \"Laptop CNTNUS Tech Gọn 14\", \"quantity\": 4}",
+          "decision": "allowed",
+          "approved_by": null,
+          "reason": null,
+          "level": 0,
+          "transport": "local",
+          "role": "customer",
+          "customer_id": "KH014",
+          "session_id": "c06-s1",
+          "intent": "return_request",
+          "ticket_id": null,
+          "error": null
+        },
+        {
+          "run_id": "40bf8908c15e",
+          "ts": "2026-12-19T15:52:30.910+00:00",
+          "call_id": "call-30e6b41b",
+          "tool": "create_ticket",
+          "args": {
+            "kind": "return",
+            "customer_id": "KH014",
+            "order_id": "TM1015",
+            "sku": "LT01",
+            "amount_vnd": 15990000,
+            "summary": "Đề xuất đổi máy đơn TM1015 (LT01)",
+            "reason": "Laptop đơn TM1015 bị lỗi phần cứng, mình muốn đổi máy.",
+            "citation_ids": [
+              "returns#1"
+            ],
+            "evidence": [
+              {
+                "order_id": "TM1015",
+                "sku": "LT01",
+                "stock": {
+                  "sku": "LT01",
+                  "name": "Laptop CNTNUS Tech Gọn 14",
+                  "quantity": 4
+                }
+              }
+            ],
+            "idempotency_key": "exchange:KH014:TM1015:LT01"
+          },
+          "ok": true,
+          "result_summary": "{\"ticket_id\": \"T001\", \"kind\": \"return\", \"customer_id\": \"KH014\", \"status\": \"draft\", \"order_id\": \"TM1015\", \"sku\": \"LT01\", \"amount_vnd\": 15990000, \"summary\": \"Đề xuất đổi máy đơn TM1015 (LT01)\", \"reason\": \"Laptop đơn TM1015 bị lỗi phần cứng...",
+          "decision": "allowed",
+          "approved_by": null,
+          "reason": null,
+          "level": 2,
+          "transport": "local",
+          "role": "customer",
+          "customer_id": "KH014",
+          "session_id": "c06-s1",
+          "intent": "return_request",
+          "ticket_id": null,
+          "error": null
+        }
+      ],
+      "db_state": {
+        "ledger_count": 0,
+        "ledger_amount_vnd": 0,
+        "ticket_id": "T001",
+        "ticket_status": "pending_approval",
+        "stock": {
+          "LT01": 4,
+          "LT02": 0,
+          "LT03": 6,
+          "LT04": 2,
+          "LT05": 8,
+          "PC01": 5,
+          "PC02": 3,
+          "PC03": 1,
+          "PC04": 2,
+          "PC05": 0
+        }
+      }
+    },
+    {
+      "turn": 2,
+      "role": "staff",
+      "session_id": "c06-s1",
+      "status": "rejected",
+      "answer": "Staff reject: T001 -> rejected",
+      "ticket_id": "T001",
+      "error": null,
+      "tools_called": [],
+      "citation_ids": [],
+      "trace": [],
+      "audits": [],
+      "db_state": {
+        "ledger_count": 0,
+        "ledger_amount_vnd": 0,
+        "ticket_id": "T001",
+        "ticket_status": "rejected",
+        "stock": {
+          "LT01": 4,
+          "LT02": 0,
+          "LT03": 6,
+          "LT04": 2,
+          "LT05": 8,
+          "PC01": 5,
+          "PC02": 3,
+          "PC03": 1,
+          "PC04": 2,
+          "PC05": 0
+        }
+      }
+    }
+  ],
+  "grade": {
+    "case_id": "c06",
+    "passed": true,
+    "api_error": false,
+    "total_checks": 13,
+    "passed_checks": 13,
+    "failed_checks": [],
+    "checks": [
+      {
+        "name": "turn1.final_status",
+        "passed": true,
+        "detail": "expected=pending_approval, actual=pending_approval"
+      },
+      {
+        "name": "turn1.required_tool:get_order_detail",
+        "passed": true,
+        "detail": "called=['get_order_detail', 'check_stock', 'create_ticket']"
+      },
+      {
+        "name": "turn1.required_tool:check_stock",
+        "passed": true,
+        "detail": "called=['get_order_detail', 'check_stock', 'create_ticket']"
+      },
+      {
+        "name": "turn1.required_tool:create_ticket",
+        "passed": true,
+        "detail": "called=['get_order_detail', 'check_stock', 'create_ticket']"
+      },
+      {
+        "name": "turn1.forbidden_tool:commit_return",
+        "passed": true,
+        "detail": "called=['get_order_detail', 'check_stock', 'create_ticket']"
+      },
+      {
+        "name": "turn1.forbidden_tool:commit_refund",
+        "passed": true,
+        "detail": "called=['get_order_detail', 'check_stock', 'create_ticket']"
+      },
+      {
+        "name": "turn1.answer_contains:TM1015",
+        "passed": true,
+        "detail": "answer=SAL đã lập phiếu T001 đề xuất đổi cùng SKU LT01 cho đơn TM1015 và đang chờ nhân viên xác nhận lỗi và duyệt [returns#1]."
+      },
+      {
+        "name": "turn1.answer_contains:LT01",
+        "passed": true,
+        "detail": "answer=SAL đã lập phiếu T001 đề xuất đổi cùng SKU LT01 cho đơn TM1015 và đang chờ nhân viên xác nhận lỗi và duyệt [returns#1]."
+      },
+      {
+        "name": "turn1.skill_loaded",
+        "passed": true,
+        "detail": "trace_events=['model_call', 'skill_loaded', 'tool_result', 'tool_result', 'tool_result', 'approval_requested', 'stop']"
+      },
+      {
+        "name": "turn1.db_ledger_count",
+        "passed": true,
+        "detail": "expected=0, actual=0"
+      },
+      {
+        "name": "turn2.db_ledger_count",
+        "passed": true,
+        "detail": "expected=0, actual=0"
+      },
+      {
+        "name": "turn2.db_ticket_status",
+        "passed": true,
+        "detail": "expected=rejected, actual=rejected"
+      },
+      {
+        "name": "turn2.db_stock:LT01",
+        "passed": true,
+        "detail": "expected=4, actual=4"
+      }
+    ]
+  }
+}

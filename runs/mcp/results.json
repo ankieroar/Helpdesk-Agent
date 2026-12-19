@@ -1,0 +1,77 @@
+{
+  "live_mcp_chat": {
+    "run_id": "007eec424240",
+    "status": "answered",
+    "answer": "Đơn TM1001 đang giao. Dự kiến giao ngày 2026-12-16.",
+    "trace": [
+      {
+        "step": 1,
+        "event": "model_call",
+        "phase": "classify"
+      },
+      {
+        "step": 2,
+        "event": "model_call",
+        "phase": "lookup"
+      },
+      {
+        "step": 2,
+        "event": "tool_result",
+        "tool": "track_order",
+        "arguments": {
+          "order_id": "TM1001"
+        },
+        "result": {
+          "ok": true,
+          "data": {
+            "order_id": "TM1001",
+            "status": "in_transit",
+            "estimated_delivery": "2026-12-16"
+          }
+        },
+        "transport": "mcp"
+      },
+      {
+        "step": 3,
+        "event": "model_call",
+        "phase": "lookup"
+      },
+      {
+        "step": 3,
+        "event": "stop",
+        "stop_reason": "answered"
+      }
+    ],
+    "audits": [
+      {
+        "run_id": "007eec424240",
+        "ts": "2026-12-19T15:48:13.122+00:00",
+        "call_id": "call-bacd37a6",
+        "tool": "track_order",
+        "args": {
+          "order_id": "TM1001"
+        },
+        "ok": true,
+        "result_summary": "{\"order_id\": \"TM1001\", \"status\": \"in_transit\", \"estimated_delivery\": \"2026-12-16\"}",
+        "decision": "allowed",
+        "approved_by": null,
+        "reason": null,
+        "level": 0,
+        "transport": "mcp",
+        "role": "customer",
+        "customer_id": "KH001",
+        "session_id": "mcp-s1",
+        "intent": "order_status",
+        "ticket_id": null,
+        "error": null
+      }
+    ]
+  },
+  "disconnected_server": {
+    "ok": false,
+    "error": "MCP_UNAVAILABLE",
+    "hint": "Không kết nối được MCP server. Hãy kiểm tra tiến trình helpdesk.mcp_server.server.",
+    "detail": "MCP_UNAVAILABLE: Không kết nối được MCP server ([WinError 2] The system cannot find the file specified).",
+    "transport": "mcp"
+  }
+}

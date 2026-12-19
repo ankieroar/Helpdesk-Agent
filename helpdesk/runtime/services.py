@@ -3,13 +3,14 @@
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
+import os
 from pathlib import Path
 import re
 from typing import Any, Literal
 
 from pydantic import TypeAdapter
 
-from ..config import AS_OF, DATA_DIR
+from ..config import AS_OF, DATA_DIR, VAR_DIR
 from ..contracts import (
     ActorRole,
     Chunk,
@@ -157,6 +158,9 @@ class Services:
     log_trace: Callable[[str, dict[str, Any]], None]
     log_audit: Callable[[str, dict[str, Any]], None]
     state: FakeStoreState | None = None
+    db_path: Path | None = None
+    transport_for: Callable[[str], str] = field(default=lambda _tool: "local")
+    close: Callable[[], None] = field(default=lambda: None)
 
 
 def fake_services(*, as_of: date = AS_OF) -> Services:
@@ -483,49 +487,215 @@ def real_services(
     as_of: date = AS_OF,
     memory_db: Path | None = None,
     runs_dir: Path | None = None,
+    db_path: Path | None = None,
+    checkpoint_db: Path | None = None,
+    use_mcp: bool | None = None,
 ) -> Services:
-    """Build Services wired with real C (RAG, Citations, Skill, Returns, Reviewer) + real D (Memory, Gate, Audit, Guard) + fake B until merged."""
+    """Build Services wired with ALL real modules: A + B (SQLite/Tools/LangGraph/MCP) + C (RAG/Skill/Returns/Reviewer) + D (Memory/Gate/Audit/Guard)."""
+    from ..mcp_server.client import track_order_via_mcp
     from ..memory import MemoryStore
     from ..rag.citations import check_citations as real_check_citations
     from ..rag.retriever import search_policy as real_search_policy
     from ..returns import assess_return as real_assess_return
     from ..reviewer import review as real_review
     from ..skills import load_skill as real_load_skill, should_load as real_should_load
+    from ..store import DEFAULT_DB_PATH, ensure_db, open_db
+    from ..tools import (
+        check_stock as real_check_stock,
+        create_ticket as real_create_ticket,
+        get_order_detail as real_get_order_detail,
+        track_order as real_track_order,
+    )
+    from ..workflow.service import make_default_service
     from .audit import AuditLogger
     from .gate import PermissionGate
     from .guard import check_user_guard, wrap_untrusted
 
-    base = fake_services(as_of=as_of)
-    base_execute = base.execute
-    memory_store = MemoryStore(db_path=memory_db, as_of=as_of)
-    audit_logger = AuditLogger(runs_dir=runs_dir)
-    gate = PermissionGate(audit_logger=audit_logger)
+    mcp_enabled = (
+        use_mcp
+        if use_mcp is not None
+        else os.getenv("SAL_USE_MCP", "").strip().lower() in {"1", "true", "yes"}
+    )
+    db_target = ensure_db(db_path or DEFAULT_DB_PATH)
+    cp_target = Path(checkpoint_db) if checkpoint_db is not None else db_target.with_suffix(".checkpoints.sqlite3")
 
-    for tool_name in (
-        "track_order",
-        "check_stock",
-        "get_order_detail",
-        "create_ticket",
-        "commit_return",
-        "commit_refund",
-    ):
-        gate.register(
-            tool_name,
-            lambda args, ctx, _name=tool_name: base_execute(_name, args, ctx),
+    memory_store = MemoryStore(db_path=memory_db or (VAR_DIR / "memory.db"), as_of=as_of)
+    audit_logger = AuditLogger(runs_dir=runs_dir)
+
+    def _db_order_owner(order_id: str) -> str | None:
+        with open_db(db_target) as conn:
+            row = conn.execute(
+                "SELECT customer_id FROM orders WHERE order_id = ?",
+                (order_id.strip().upper(),),
+            ).fetchone()
+        return str(row["customer_id"]) if row else None
+
+    gate = PermissionGate(audit_logger=audit_logger, order_owner_lookup=_db_order_owner)
+
+    def _track_order_handler(args: dict[str, Any], _ctx: ToolContext) -> ToolResult:
+        if mcp_enabled:
+            env = dict(os.environ)
+            env["HELPDESK_DB"] = str(db_target)
+            raw = track_order_via_mcp(args["order_id"], env=env)
+            return ToolResult(
+                ok=bool(raw.get("ok")),
+                data=raw.get("data"),
+                error=raw.get("error"),
+                hint=raw.get("hint"),
+            )
+        raw = real_track_order(args["order_id"], db_path=db_target)
+        return ToolResult(**raw)
+
+    def _check_stock_handler(args: dict[str, Any], _ctx: ToolContext) -> ToolResult:
+        return ToolResult(**real_check_stock(args["sku"], db_path=db_target))
+
+    def _get_order_detail_handler(args: dict[str, Any], ctx: ToolContext) -> ToolResult:
+        cid = str(args.get("customer_id") or ctx.customer_id)
+        return ToolResult(**real_get_order_detail(args["order_id"], cid, db_path=db_target))
+
+    def _create_ticket_handler(args: dict[str, Any], ctx: ToolContext) -> ToolResult:
+        raw = real_create_ticket(
+            kind=str(args["kind"]),
+            customer_id=str(args.get("customer_id") or ctx.customer_id),
+            order_id=args.get("order_id"),
+            summary=str(args.get("summary") or "Yêu cầu hỗ trợ"),
+            evidence=args.get("evidence"),
+            idempotency_key=args.get("idempotency_key"),
+            sku=args.get("sku"),
+            amount_vnd=args.get("amount_vnd"),
+            reason=str(args.get("reason") or ""),
+            citation_ids=list(args.get("citation_ids") or ()),
+            db_path=db_target,
+        )
+        if raw.get("ok") and isinstance(raw.get("data"), dict):
+            data = {k: v for k, v in raw["data"].items() if k != "duplicate"}
+            return ToolResult(ok=True, data=data)
+        return ToolResult(**raw)
+
+    def _level3_authorize_handler(args: dict[str, Any], ctx: ToolContext) -> ToolResult:
+        return ToolResult(
+            ok=True,
+            data={"authorized": True, "ticket_id": ctx.ticket_id, "approved_by": ctx.approved_by},
         )
 
-    base.execute = gate.execute
-    base.remember = memory_store.remember
-    base.recall = memory_store.recall
-    base.extract_facts = memory_store.extract_facts
-    base.search_policy = real_search_policy
-    base.check_citations = real_check_citations
-    base.should_load_skill = real_should_load
-    base.load_skill = real_load_skill
-    base.assess_return = real_assess_return
-    base.review = real_review
-    base.wrap_untrusted = wrap_untrusted
-    base.check_user_guard = check_user_guard
-    base.log_trace = audit_logger.log_trace
-    base.log_audit = audit_logger.log_audit
-    return base
+    gate.register(
+        "track_order",
+        _track_order_handler,
+        transport="mcp" if mcp_enabled else "local",
+    )
+    gate.register("check_stock", _check_stock_handler)
+    gate.register("get_order_detail", _get_order_detail_handler)
+    gate.register("create_ticket", _create_ticket_handler)
+    gate.register("commit_return", _level3_authorize_handler)
+    gate.register("commit_refund", _level3_authorize_handler)
+
+    workflow_holder: dict[str, Any] = {}
+
+    def _workflow_gate_execute(
+        tool_name: str, args: dict[str, Any], raw_ctx: dict[str, Any]
+    ) -> ToolResult:
+        prop = args.get("proposal") or {}
+        ticket_id = str(args.get("ticket_id") or raw_ctx.get("ticket_id") or "")
+        wf = workflow_holder.get("svc")
+        ticket_row = wf.ticket_store.get_ticket_raw(ticket_id) if wf and ticket_id else {}
+        ctx = ToolContext(
+            run_id=f"wf-{ticket_id or 'unknown'}",
+            customer_id=str((ticket_row or {}).get("customer_id") or "STAFF"),
+            session_id="staff-workflow",
+            role=raw_ctx.get("role", "workflow"),
+            approved_by=raw_ctx.get("approved_by"),
+            ticket_id=ticket_id or None,
+        )
+        return gate.execute(
+            tool_name,
+            {
+                "ticket_id": ticket_id,
+                "order_id": str(prop.get("order_id", "")),
+                "sku": str(prop.get("sku", "")),
+                "amount_vnd": int(prop.get("amount_vnd", 0)),
+            },
+            ctx,
+        )
+
+    workflow_svc = make_default_service(
+        db_target,
+        cp_target,
+        execute_fn=_workflow_gate_execute,
+    )
+    workflow_holder["svc"] = workflow_svc
+
+    def start_approval(proposal: Proposal, ticket_id: str) -> TicketView:
+        res = workflow_svc.start(proposal, ticket_id=ticket_id)
+        if not res.get("ok") or not res.get("ticket"):
+            raise ValueError(f"Không khởi tạo được luồng duyệt: {res.get('error')}")
+        return TicketView.model_validate(res["ticket"])
+
+    def list_pending() -> list[TicketView]:
+        return [TicketView.model_validate(row) for row in workflow_svc.list_pending()]
+
+    def decide(
+        ticket_id: str,
+        decision: Literal["approve", "reject"],
+        staff: str,
+        note: str = "",
+    ) -> TicketView:
+        existing = workflow_svc.ticket_store.get_ticket_raw(ticket_id)
+        if existing is None:
+            raise KeyError(f"Ticket {ticket_id} không tồn tại.")
+        if existing["status"] != "pending_approval":
+            raise ValueError(
+                f"Ticket {ticket_id} đã ở trạng thái {existing['status']}, không thể duyệt lại."
+            )
+        res = workflow_svc.decide(ticket_id, decision, staff, note)
+        if not res.get("ticket"):
+            raise ValueError(str(res.get("hint") or res.get("error") or "Không xử lý được quyết định duyệt."))
+        return TicketView.model_validate(res["ticket"])
+
+    def get_ticket(ticket_id: str, actor_id: str, role: ActorRole = "customer") -> TicketView | None:
+        raw = workflow_svc.ticket_store.get_ticket_raw(ticket_id)
+        if raw is None:
+            return None
+        if role == "customer" and raw["customer_id"] != actor_id:
+            raise PermissionError("Bạn không có quyền xem ticket của khách hàng khác.")
+        return TicketView.model_validate(raw)
+
+    def reply_ticket(ticket_id: str, text: str, staff: str) -> TicketView:
+        raw = workflow_svc.ticket_store.get_ticket_raw(ticket_id)
+        if raw is None:
+            raise KeyError(f"Ticket {ticket_id} không tồn tại.")
+        if raw["kind"] != "support":
+            raise ValueError("Phản hồi thủ công không được dùng để duyệt giao dịch đổi/hoàn.")
+        updated = workflow_svc.reply(ticket_id, text.strip(), staff)
+        with open_db(db_target) as conn:
+            conn.execute(
+                "UPDATE tickets SET decided_by = ? WHERE ticket_id = ?",
+                (staff, ticket_id),
+            )
+        updated["decided_by"] = staff
+        return TicketView.model_validate(updated)
+
+    return Services(
+        execute=gate.execute,
+        remember=memory_store.remember,
+        recall=memory_store.recall,
+        extract_facts=memory_store.extract_facts,
+        search_policy=real_search_policy,
+        check_citations=real_check_citations,
+        should_load_skill=real_should_load,
+        load_skill=real_load_skill,
+        assess_return=real_assess_return,
+        review=real_review,
+        start_approval=start_approval,
+        list_pending=list_pending,
+        decide=decide,
+        get_ticket=get_ticket,
+        reply_ticket=reply_ticket,
+        wrap_untrusted=wrap_untrusted,
+        check_user_guard=check_user_guard,
+        log_trace=audit_logger.log_trace,
+        log_audit=audit_logger.log_audit,
+        state=None,
+        db_path=db_target,
+        transport_for=lambda tool_name: gate.transports.get(tool_name, "local"),
+        close=workflow_svc.close,
+    )

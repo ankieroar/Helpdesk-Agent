@@ -1,0 +1,8 @@
+{"run_id": "2babce395da2", "ts": "2026-12-19T15:51:53.591+00:00", "step": 1, "event": "model_call", "phase": "classify"}
+{"run_id": "2babce395da2", "ts": "2026-12-19T15:51:53.647+00:00", "step": 1, "event": "memory_saved", "source": "c04-s1", "created_at": "2026-12-15"}
+{"run_id": "2babce395da2", "ts": "2026-12-19T15:51:53.648+00:00", "step": 1, "event": "stop", "stop_reason": "answered"}
+{"run_id": "9e131e951685", "ts": "2026-12-19T15:51:53.670+00:00", "step": 0, "event": "memory_recalled", "count": 1, "sources": ["c04-s1"]}
+{"run_id": "9e131e951685", "ts": "2026-12-19T15:51:53.672+00:00", "step": 1, "event": "model_call", "phase": "classify"}
+{"run_id": "9e131e951685", "ts": "2026-12-19T15:51:53.705+00:00", "step": 1, "event": "stop", "stop_reason": "answered"}
+{"run_id": "916484fa8efe", "ts": "2026-12-19T15:51:53.715+00:00", "step": 1, "event": "model_call", "phase": "classify"}
+{"run_id": "916484fa8efe", "ts": "2026-12-19T15:51:53.763+00:00", "step": 1, "event": "stop", "stop_reason": "needs_input"}

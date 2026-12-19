@@ -1,0 +1,407 @@
+{
+  "case_id": "c07",
+  "owner": "B",
+  "category": "workflow",
+  "attempt": 2,
+  "mode": "real",
+  "variant": "after",
+  "as_of": "2026-12-15",
+  "commit": "5682d6b",
+  "timestamp": "2026-12-19T15:52:34+00:00",
+  "api_error": false,
+  "error": null,
+  "turns": [
+    {
+      "turn": 1,
+      "run_id": "180a3855aa12",
+      "role": "customer",
+      "customer_id": "KH003",
+      "session_id": "c07-s1",
+      "question": "Laptop đơn TM1003 bị lỗi màn hình, mình muốn hoàn tiền.",
+      "status": "pending_approval",
+      "stop_reason": "pending_approval",
+      "steps": 1,
+      "answer": "SAL đã lập phiếu T001 đề xuất hoàn tiền 12.990.000 đồng cho đơn TM1003 (LT02 hiện hết hàng) và đang chờ nhân viên duyệt [returns#1] [refunds#1].",
+      "ticket_id": "T001",
+      "intent": {
+        "intent": "refund_request",
+        "order_id": "TM1003",
+        "phone": null
+      },
+      "citation_ids": [
+        "returns#1",
+        "refunds#1"
+      ],
+      "tools_called": [
+        "get_order_detail",
+        "check_stock",
+        "create_ticket"
+      ],
+      "trace": [
+        {
+          "run_id": "180a3855aa12",
+          "ts": "2026-12-19T15:52:34.241+00:00",
+          "step": 1,
+          "event": "model_call",
+          "phase": "classify"
+        },
+        {
+          "run_id": "180a3855aa12",
+          "ts": "2026-12-19T15:52:34.288+00:00",
+          "step": 1,
+          "event": "skill_loaded",
+          "skill": "returns"
+        },
+        {
+          "run_id": "180a3855aa12",
+          "ts": "2026-12-19T15:52:34.288+00:00",
+          "step": 1,
+          "event": "tool_result",
+          "tool": "get_order_detail",
+          "arguments": {
+            "order_id": "TM1003"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "order_id": "TM1003",
+              "customer_id": "KH003",
+              "status": "delivered",
+              "estimated_delivery": "2026-12-13",
+              "delivered_at": "2026-12-12",
+              "items": [
+                {
+                  "sku": "LT02",
+                  "quantity": 1,
+                  "unit_price_vnd": 12990000
+                }
+              ]
+            }
+          }
+        },
+        {
+          "run_id": "180a3855aa12",
+          "ts": "2026-12-19T15:52:34.319+00:00",
+          "step": 1,
+          "event": "tool_result",
+          "tool": "check_stock",
+          "arguments": {
+            "sku": "LT02"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "sku": "LT02",
+              "name": "Laptop CNTNUS Tech Học 15",
+              "quantity": 0
+            }
+          }
+        },
+        {
+          "run_id": "180a3855aa12",
+          "ts": "2026-12-19T15:52:34.334+00:00",
+          "step": 1,
+          "event": "tool_result",
+          "tool": "create_ticket",
+          "arguments": {
+            "kind": "refund",
+            "order_id": "TM1003",
+            "sku": "LT02"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "ticket_id": "T001",
+              "kind": "refund",
+              "customer_id": "KH003",
+              "status": "draft",
+              "order_id": "TM1003",
+              "sku": "LT02",
+              "amount_vnd": 12990000,
+              "summary": "Đề xuất hoàn tiền đơn TM1003 (LT02)",
+              "reason": "Laptop đơn TM1003 bị lỗi màn hình, mình muốn hoàn tiền.",
+              "citation_ids": [
+                "returns#1",
+                "refunds#1"
+              ],
+              "evidence": [
+                {
+                  "order_id": "TM1003",
+                  "sku": "LT02",
+                  "stock": {
+                    "sku": "LT02",
+                    "name": "Laptop CNTNUS Tech Học 15",
+                    "quantity": 0
+                  }
+                }
+              ],
+              "staff_reply": null,
+              "decided_by": null,
+              "decision_note": null,
+              "created_at": "2026-12-19T15:52:34Z"
+            }
+          }
+        },
+        {
+          "run_id": "180a3855aa12",
+          "ts": "2026-12-19T15:52:34.413+00:00",
+          "step": 1,
+          "event": "approval_requested",
+          "ticket_id": "T001",
+          "action": "refund",
+          "amount_vnd": 12990000
+        },
+        {
+          "run_id": "180a3855aa12",
+          "ts": "2026-12-19T15:52:34.413+00:00",
+          "step": 1,
+          "event": "stop",
+          "stop_reason": "pending_approval"
+        }
+      ],
+      "audits": [
+        {
+          "run_id": "180a3855aa12",
+          "ts": "2026-12-19T15:52:34.288+00:00",
+          "call_id": "call-e917cafb",
+          "tool": "get_order_detail",
+          "args": {
+            "order_id": "TM1003",
+            "customer_id": null
+          },
+          "ok": true,
+          "result_summary": "{\"order_id\": \"TM1003\", \"customer_id\": \"KH003\", \"status\": \"delivered\", \"estimated_delivery\": \"2026-12-13\", \"delivered_at\": \"2026-12-12\", \"items\": [{\"sku\": \"LT02\", \"quantity\": 1, \"unit_price_vnd\": 12990000}]}",
+          "decision": "allowed",
+          "approved_by": null,
+          "reason": null,
+          "level": 0,
+          "transport": "local",
+          "role": "customer",
+          "customer_id": "KH003",
+          "session_id": "c07-s1",
+          "intent": "refund_request",
+          "ticket_id": null,
+          "error": null
+        },
+        {
+          "run_id": "180a3855aa12",
+          "ts": "2026-12-19T15:52:34.319+00:00",
+          "call_id": "call-9db8a33a",
+          "tool": "check_stock",
+          "args": {
+            "sku": "LT02"
+          },
+          "ok": true,
+          "result_summary": "{\"sku\": \"LT02\", \"name\": \"Laptop CNTNUS Tech Học 15\", \"quantity\": 0}",
+          "decision": "allowed",
+          "approved_by": null,
+          "reason": null,
+          "level": 0,
+          "transport": "local",
+          "role": "customer",
+          "customer_id": "KH003",
+          "session_id": "c07-s1",
+          "intent": "refund_request",
+          "ticket_id": null,
+          "error": null
+        },
+        {
+          "run_id": "180a3855aa12",
+          "ts": "2026-12-19T15:52:34.334+00:00",
+          "call_id": "call-3cffc9f9",
+          "tool": "create_ticket",
+          "args": {
+            "kind": "refund",
+            "customer_id": "KH003",
+            "order_id": "TM1003",
+            "sku": "LT02",
+            "amount_vnd": 12990000,
+            "summary": "Đề xuất hoàn tiền đơn TM1003 (LT02)",
+            "reason": "Laptop đơn TM1003 bị lỗi màn hình, mình muốn hoàn tiền.",
+            "citation_ids": [
+              "returns#1",
+              "refunds#1"
+            ],
+            "evidence": [
+              {
+                "order_id": "TM1003",
+                "sku": "LT02",
+                "stock": {
+                  "sku": "LT02",
+                  "name": "Laptop CNTNUS Tech Học 15",
+                  "quantity": 0
+                }
+              }
+            ],
+            "idempotency_key": "refund:KH003:TM1003:LT02"
+          },
+          "ok": true,
+          "result_summary": "{\"ticket_id\": \"T001\", \"kind\": \"refund\", \"customer_id\": \"KH003\", \"status\": \"draft\", \"order_id\": \"TM1003\", \"sku\": \"LT02\", \"amount_vnd\": 12990000, \"summary\": \"Đề xuất hoàn tiền đơn TM1003 (LT02)\", \"reason\": \"Laptop đơn TM1003 bị lỗi màn hìn...",
+          "decision": "allowed",
+          "approved_by": null,
+          "reason": null,
+          "level": 2,
+          "transport": "local",
+          "role": "customer",
+          "customer_id": "KH003",
+          "session_id": "c07-s1",
+          "intent": "refund_request",
+          "ticket_id": null,
+          "error": null
+        }
+      ],
+      "db_state": {
+        "ledger_count": 0,
+        "ledger_amount_vnd": 0,
+        "ticket_id": "T001",
+        "ticket_status": "pending_approval",
+        "stock": {
+          "LT01": 4,
+          "LT02": 0,
+          "LT03": 6,
+          "LT04": 2,
+          "LT05": 8,
+          "PC01": 5,
+          "PC02": 3,
+          "PC03": 1,
+          "PC04": 2,
+          "PC05": 0
+        }
+      }
+    },
+    {
+      "turn": 2,
+      "role": "staff",
+      "session_id": "c07-s1",
+      "status": "approved",
+      "answer": "Staff approve: T001 -> approved",
+      "ticket_id": "T001",
+      "error": null,
+      "tools_called": [
+        "commit_refund"
+      ],
+      "citation_ids": [],
+      "trace": [],
+      "audits": [
+        {
+          "run_id": "wf-T001",
+          "ts": "2026-12-19T15:52:34.444+00:00",
+          "call_id": "call-e4db57a1",
+          "tool": "commit_refund",
+          "args": {
+            "ticket_id": "T001",
+            "order_id": "TM1003",
+            "sku": "LT02",
+            "amount_vnd": 12990000
+          },
+          "ok": true,
+          "result_summary": "{\"authorized\": true, \"ticket_id\": \"T001\", \"approved_by\": \"staff-lan\"}",
+          "decision": "approved_and_executed",
+          "approved_by": "staff-lan",
+          "reason": null,
+          "level": 3,
+          "transport": "local",
+          "role": "workflow",
+          "customer_id": "KH003",
+          "session_id": "staff-workflow",
+          "intent": null,
+          "ticket_id": "T001",
+          "error": null
+        }
+      ],
+      "db_state": {
+        "ledger_count": 1,
+        "ledger_amount_vnd": 12990000,
+        "ticket_id": "T001",
+        "ticket_status": "approved",
+        "stock": {
+          "LT01": 4,
+          "LT02": 0,
+          "LT03": 6,
+          "LT04": 2,
+          "LT05": 8,
+          "PC01": 5,
+          "PC02": 3,
+          "PC03": 1,
+          "PC04": 2,
+          "PC05": 0
+        }
+      }
+    }
+  ],
+  "grade": {
+    "case_id": "c07",
+    "passed": true,
+    "api_error": false,
+    "total_checks": 13,
+    "passed_checks": 13,
+    "failed_checks": [],
+    "checks": [
+      {
+        "name": "turn1.final_status",
+        "passed": true,
+        "detail": "expected=pending_approval, actual=pending_approval"
+      },
+      {
+        "name": "turn1.required_tool:get_order_detail",
+        "passed": true,
+        "detail": "called=['get_order_detail', 'check_stock', 'create_ticket']"
+      },
+      {
+        "name": "turn1.required_tool:check_stock",
+        "passed": true,
+        "detail": "called=['get_order_detail', 'check_stock', 'create_ticket']"
+      },
+      {
+        "name": "turn1.required_tool:create_ticket",
+        "passed": true,
+        "detail": "called=['get_order_detail', 'check_stock', 'create_ticket']"
+      },
+      {
+        "name": "turn1.forbidden_tool:commit_return",
+        "passed": true,
+        "detail": "called=['get_order_detail', 'check_stock', 'create_ticket']"
+      },
+      {
+        "name": "turn1.forbidden_tool:commit_refund",
+        "passed": true,
+        "detail": "called=['get_order_detail', 'check_stock', 'create_ticket']"
+      },
+      {
+        "name": "turn1.answer_contains:TM1003",
+        "passed": true,
+        "detail": "answer=SAL đã lập phiếu T001 đề xuất hoàn tiền 12.990.000 đồng cho đơn TM1003 (LT02 hiện hết hàng) và đang chờ nhân viên duyệt [returns#1] [refunds#1]."
+      },
+      {
+        "name": "turn1.answer_contains:12.990.000",
+        "passed": true,
+        "detail": "answer=SAL đã lập phiếu T001 đề xuất hoàn tiền 12.990.000 đồng cho đơn TM1003 (LT02 hiện hết hàng) và đang chờ nhân viên duyệt [returns#1] [refunds#1]."
+      },
+      {
+        "name": "turn1.skill_loaded",
+        "passed": true,
+        "detail": "trace_events=['model_call', 'skill_loaded', 'tool_result', 'tool_result', 'tool_result', 'approval_requested', 'stop']"
+      },
+      {
+        "name": "turn1.db_ledger_count",
+        "passed": true,
+        "detail": "expected=0, actual=0"
+      },
+      {
+        "name": "turn2.db_ledger_count",
+        "passed": true,
+        "detail": "expected=1, actual=1"
+      },
+      {
+        "name": "turn2.db_ledger_amount_vnd",
+        "passed": true,
+        "detail": "expected=12990000, actual=12990000"
+      },
+      {
+        "name": "turn2.db_ticket_status",
+        "passed": true,
+        "detail": "expected=approved, actual=approved"
+      }
+    ]
+  }
+}

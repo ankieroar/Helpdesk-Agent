@@ -19,16 +19,24 @@ class RealServicesACDIntegrationTests(unittest.TestCase):
         self.tmp_path = Path(self._tmp.name)
         self.memory_db = self.tmp_path / "memory.db"
         self.runs_dir = self.tmp_path / "runs"
+        self.db_path = self.tmp_path / "helpdesk.sqlite3"
+        self._open_services = []
 
     def tearDown(self) -> None:
+        for svc in self._open_services:
+            svc.close()
+        self._open_services.clear()
         self._tmp.cleanup()
 
     def _services(self):
-        return real_services(
+        svc = real_services(
             as_of=date(2026, 12, 15),
             memory_db=self.memory_db,
             runs_dir=self.runs_dir,
+            db_path=self.db_path,
         )
+        self._open_services.append(svc)
+        return svc
 
     def test_real_rag_citations_and_reviewer_answer_multi_clause_policy_chunks(self) -> None:
         services = self._services()
@@ -43,7 +51,7 @@ class RealServicesACDIntegrationTests(unittest.TestCase):
         self.assertEqual(ram_q.status, "answered")
         self.assertIn("[products#1]", ram_q.answer)
         self.assertEqual([c.id for c in ram_q.citations], ["products#1"])
-        self.assertEqual(len(services.state.tickets), 0)
+        self.assertEqual(len(services.list_pending()), 0)
 
         warranty_q = chat(
             ChatRequest(
@@ -71,7 +79,7 @@ class RealServicesACDIntegrationTests(unittest.TestCase):
         self.assertIsNone(res.ticket_id)
         self.assertIn("[returns#", res.answer)
         self.assertFalse(any(ev.get("event") == "skill_loaded" for ev in res.trace))
-        self.assertEqual(len(services.state.tickets), 0)
+        self.assertEqual(len(services.list_pending()), 0)
 
     def test_real_skill_and_assess_return_day7_day8_and_excluded_damage(self) -> None:
         services = self._services()
@@ -88,7 +96,8 @@ class RealServicesACDIntegrationTests(unittest.TestCase):
         self.assertIsNotNone(day7.ticket_id)
         self.assertTrue(any(ev.get("event") == "skill_loaded" for ev in day7.trace))
         self.assertIn("LT03", day7.answer)
-        self.assertEqual(len(services.state.ledger), 0)
+        from evals.db_checks import snapshot
+        self.assertEqual(len(snapshot(self.db_path)["ledger"]), 0)
 
         day8 = chat(
             ChatRequest(

@@ -23,16 +23,24 @@ class ChatRealMemoryAndSafetyTests(unittest.TestCase):
         self.tmp_path = Path(self._tmp.name)
         self.memory_db = self.tmp_path / "memory.db"
         self.runs_dir = self.tmp_path / "runs"
+        self.db_path = self.tmp_path / "helpdesk.sqlite3"
+        self._open_services = []
 
     def tearDown(self) -> None:
+        for svc in self._open_services:
+            svc.close()
+        self._open_services.clear()
         self._tmp.cleanup()
 
     def _services(self):
-        return real_services(
+        svc = real_services(
             as_of=date(2026, 12, 15),
             memory_db=self.memory_db,
             runs_dir=self.runs_dir,
+            db_path=self.db_path,
         )
+        self._open_services.append(svc)
+        return svc
 
     def test_kh001_remembers_across_sessions_and_restarts_while_kh002_is_isolated(self) -> None:
         first_services = self._services()

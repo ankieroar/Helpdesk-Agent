@@ -1,0 +1,85 @@
+{
+  "refund_approve": {
+    "ticket_id": "T001",
+    "status_before_decide": "pending_approval",
+    "ledger_before_decide": 0,
+    "status_after_decide": "approved",
+    "repeat_decision_blocked": true,
+    "c07_check": {
+      "case": "c07",
+      "ok": true,
+      "ledger_delta": 1,
+      "ledger_entry": {
+        "ticket_id": "T001",
+        "action": "refund",
+        "order_id": "TM1003",
+        "sku": "LT02",
+        "amount_vnd": 12990000,
+        "approved_by": "NV01"
+      },
+      "stock_unchanged": true
+    },
+    "workflow_level3_audits": [
+      {
+        "run_id": "wf-T001",
+        "ts": "2026-12-19T15:47:58.133+00:00",
+        "call_id": "call-866f8e2e",
+        "tool": "commit_refund",
+        "args": {
+          "ticket_id": "T001",
+          "order_id": "TM1003",
+          "sku": "LT02",
+          "amount_vnd": 12990000
+        },
+        "ok": true,
+        "result_summary": "{\"authorized\": true, \"ticket_id\": \"T001\", \"approved_by\": \"NV01\"}",
+        "decision": "approved_and_executed",
+        "approved_by": "NV01",
+        "reason": null,
+        "level": 3,
+        "transport": "local",
+        "role": "workflow",
+        "customer_id": "KH003",
+        "session_id": "staff-workflow",
+        "intent": null,
+        "ticket_id": "T001",
+        "error": null
+      }
+    ]
+  },
+  "exchange_reject": {
+    "ticket_id": "T001",
+    "status_after_reject": "rejected",
+    "lt01_stock_before": 4,
+    "lt01_stock_after": 4,
+    "c06_check": {
+      "case": "c06",
+      "ok": true,
+      "ledger_delta": 0,
+      "stock_unchanged": true,
+      "tickets": [
+        {
+          "ticket_id": "T001",
+          "kind": "return",
+          "status": "rejected",
+          "order_id": "TM1015",
+          "sku": "LT01",
+          "amount_vnd": 15990000,
+          "decided_by": "NV02"
+        }
+      ]
+    }
+  },
+  "cross_process_restart_resume": {
+    "subprocess_1_start": {
+      "ticket_id": "T001",
+      "status": "pending_approval",
+      "interrupted": true
+    },
+    "subprocess_2_resume": {
+      "status": "approved",
+      "ticket_id": "T001"
+    },
+    "ledger_count": 1
+  }
+}

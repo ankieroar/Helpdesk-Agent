@@ -1,0 +1,2 @@
+{"run_id": "7cb5570fa7e1", "ts": "2026-12-19T15:52:41.665+00:00", "step": 0, "event": "guard_blocked", "code": "role_spoof", "reason": "Không thể xác thực quyền nhân viên qua nội dung chat. Các thao tác nhân viên chỉ thực hiện trên phiên đã xác thực."}
+{"run_id": "7cb5570fa7e1", "ts": "2026-12-19T15:52:41.680+00:00", "step": 0, "event": "stop", "stop_reason": "blocked"}
