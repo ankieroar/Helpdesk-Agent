@@ -4,7 +4,9 @@
 
 > **Video demo đầy đủ (2:20 · ≤ 3 phút):** https://youtu.be/gTi3M98ij5w *(đủ 4 cảnh bắt buộc: tra đơn `TM1001` & Memory, chính sách RAG & Handoff, hoàn tiền `TM1003` có duyệt & kiểm SQLite 0 → 1 giao dịch, chặn Prompt Injection `inj03` & Audit JSONL, tổng kết Reviewer & Eval thật 30/30).*
 >
-> Tiến độ chi tiết từng thành viên và checklist 7 ngày xem tại [plan.md](plan.md).
+> [![Xem video demo SAL Helpdesk Agent (2:20)](https://img.youtube.com/vi/gTi3M98ij5w/maxresdefault.jpg)](https://youtu.be/gTi3M98ij5w)
+>
+> Tiến độ chi tiết từng thành viên và danh sách công việc xem tại [plan.md](plan.md).
 
 ---
 
