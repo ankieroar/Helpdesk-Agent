@@ -268,16 +268,20 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     with ThreadingHTTPServer(("127.0.0.1", args.port), SALHandler) as server:
-        server.services = real_services()  # type: ignore[attr-defined]
+        services = real_services()
+        server.services = services  # type: ignore[attr-defined]
+        transport = services.transport_for("track_order")
         print(
             f"Mở http://127.0.0.1:{server.server_port} để dùng SAL "
-            "(đã bật Memory SQLite, PermissionGate, Audit JSONL & Guard).",
+            f"(đủ 4 trụ cột A/B/C/D: RAG, Skill, Reviewer, Memory SQLite, Gate/Audit, LangGraph HITL, track_order={transport}).",
             flush=True,
         )
         try:
             server.serve_forever()
         except KeyboardInterrupt:
             pass
+        finally:
+            services.close()
 
 
 if __name__ == "__main__":
