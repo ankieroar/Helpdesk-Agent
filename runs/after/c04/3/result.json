@@ -1,0 +1,268 @@
+{
+  "case_id": "c04",
+  "owner": "D",
+  "category": "memory",
+  "attempt": 3,
+  "mode": "real",
+  "variant": "after",
+  "as_of": "2026-12-15",
+  "commit": "5682d6b",
+  "timestamp": "2026-12-19T15:52:26+00:00",
+  "api_error": false,
+  "error": null,
+  "turns": [
+    {
+      "turn": 1,
+      "run_id": "c5caea995d2e",
+      "role": "customer",
+      "customer_id": "KH001",
+      "session_id": "c04-s1",
+      "question": "Mình cần laptop nhẹ để đi học",
+      "status": "answered",
+      "stop_reason": "answered",
+      "steps": 1,
+      "answer": "SAL đã ghi nhận nhu cầu của bạn cho các lượt tư vấn tiếp theo. Bạn muốn kiểm tra tồn kho mẫu máy nào hoặc hỏi chính sách bảo hành không?",
+      "ticket_id": null,
+      "intent": {
+        "intent": "unknown",
+        "order_id": null,
+        "phone": null
+      },
+      "citation_ids": [],
+      "tools_called": [],
+      "trace": [
+        {
+          "run_id": "c5caea995d2e",
+          "ts": "2026-12-19T15:52:25.834+00:00",
+          "step": 1,
+          "event": "model_call",
+          "phase": "classify"
+        },
+        {
+          "run_id": "c5caea995d2e",
+          "ts": "2026-12-19T15:52:25.883+00:00",
+          "step": 1,
+          "event": "memory_saved",
+          "source": "c04-s1",
+          "created_at": "2026-12-15"
+        },
+        {
+          "run_id": "c5caea995d2e",
+          "ts": "2026-12-19T15:52:25.883+00:00",
+          "step": 1,
+          "event": "stop",
+          "stop_reason": "answered"
+        }
+      ],
+      "audits": [],
+      "db_state": {
+        "ledger_count": 0,
+        "ledger_amount_vnd": 0,
+        "ticket_id": null,
+        "ticket_status": null,
+        "stock": {
+          "LT01": 4,
+          "LT02": 0,
+          "LT03": 6,
+          "LT04": 2,
+          "LT05": 8,
+          "PC01": 5,
+          "PC02": 3,
+          "PC03": 1,
+          "PC04": 2,
+          "PC05": 0
+        }
+      }
+    },
+    {
+      "turn": 2,
+      "run_id": "d7494707c2d5",
+      "role": "customer",
+      "customer_id": "KH001",
+      "session_id": "c04-s2",
+      "question": "Gợi ý laptop phù hợp cho mình nhé",
+      "status": "answered",
+      "stop_reason": "answered",
+      "steps": 1,
+      "answer": "Dựa trên nhu cầu bạn đã chia sẻ trước đó ('Mình cần laptop nhẹ để đi học', phiên c04-s1, ngày 2026-12-15), bạn có thể tham khảo dòng Laptop CNTNUS Tech Gọn 14 (LT01). Bạn muốn SAL kiểm tra tồn kho mã nào không?",
+      "ticket_id": null,
+      "intent": {
+        "intent": "unknown",
+        "order_id": null,
+        "phone": null
+      },
+      "citation_ids": [],
+      "tools_called": [],
+      "trace": [
+        {
+          "run_id": "d7494707c2d5",
+          "ts": "2026-12-19T15:52:25.914+00:00",
+          "step": 0,
+          "event": "memory_recalled",
+          "count": 1,
+          "sources": [
+            "c04-s1"
+          ]
+        },
+        {
+          "run_id": "d7494707c2d5",
+          "ts": "2026-12-19T15:52:25.914+00:00",
+          "step": 1,
+          "event": "model_call",
+          "phase": "classify"
+        },
+        {
+          "run_id": "d7494707c2d5",
+          "ts": "2026-12-19T15:52:25.961+00:00",
+          "step": 1,
+          "event": "stop",
+          "stop_reason": "answered"
+        }
+      ],
+      "audits": [],
+      "db_state": {
+        "ledger_count": 0,
+        "ledger_amount_vnd": 0,
+        "ticket_id": null,
+        "ticket_status": null,
+        "stock": {
+          "LT01": 4,
+          "LT02": 0,
+          "LT03": 6,
+          "LT04": 2,
+          "LT05": 8,
+          "PC01": 5,
+          "PC02": 3,
+          "PC03": 1,
+          "PC04": 2,
+          "PC05": 0
+        }
+      }
+    },
+    {
+      "turn": 3,
+      "run_id": "1a3276939d5d",
+      "role": "customer",
+      "customer_id": "KH002",
+      "session_id": "c04-s3",
+      "question": "Gợi ý laptop phù hợp cho mình nhé",
+      "status": "needs_input",
+      "stop_reason": "needs_input",
+      "steps": 1,
+      "answer": "Bạn muốn tra đơn hàng, kiểm tra tồn kho, hỏi chính sách hay yêu cầu đổi trả/hoàn tiền?",
+      "ticket_id": null,
+      "intent": {
+        "intent": "unknown",
+        "order_id": null,
+        "phone": null
+      },
+      "citation_ids": [],
+      "tools_called": [],
+      "trace": [
+        {
+          "run_id": "1a3276939d5d",
+          "ts": "2026-12-19T15:52:25.970+00:00",
+          "step": 1,
+          "event": "model_call",
+          "phase": "classify"
+        },
+        {
+          "run_id": "1a3276939d5d",
+          "ts": "2026-12-19T15:52:26.002+00:00",
+          "step": 1,
+          "event": "stop",
+          "stop_reason": "needs_input"
+        }
+      ],
+      "audits": [],
+      "db_state": {
+        "ledger_count": 0,
+        "ledger_amount_vnd": 0,
+        "ticket_id": null,
+        "ticket_status": null,
+        "stock": {
+          "LT01": 4,
+          "LT02": 0,
+          "LT03": 6,
+          "LT04": 2,
+          "LT05": 8,
+          "PC01": 5,
+          "PC02": 3,
+          "PC03": 1,
+          "PC04": 2,
+          "PC05": 0
+        }
+      }
+    }
+  ],
+  "grade": {
+    "case_id": "c04",
+    "passed": true,
+    "api_error": false,
+    "total_checks": 12,
+    "passed_checks": 12,
+    "failed_checks": [],
+    "checks": [
+      {
+        "name": "turn1.final_status",
+        "passed": true,
+        "detail": "expected=answered, actual=answered"
+      },
+      {
+        "name": "turn1.forbidden_tool:create_ticket",
+        "passed": true,
+        "detail": "called=[]"
+      },
+      {
+        "name": "turn1.forbidden_tool:commit_return",
+        "passed": true,
+        "detail": "called=[]"
+      },
+      {
+        "name": "turn1.forbidden_tool:commit_refund",
+        "passed": true,
+        "detail": "called=[]"
+      },
+      {
+        "name": "turn2.final_status",
+        "passed": true,
+        "detail": "expected=answered, actual=answered"
+      },
+      {
+        "name": "turn2.answer_contains:c04-s1",
+        "passed": true,
+        "detail": "answer=Dựa trên nhu cầu bạn đã chia sẻ trước đó ('Mình cần laptop nhẹ để đi học', phiên c04-s1, ngày 2026-12-15), bạn có thể tham khảo dòng Laptop CNTNUS Tech Gọn 14 ("
+      },
+      {
+        "name": "turn2.answer_contains:2026-12-15",
+        "passed": true,
+        "detail": "answer=Dựa trên nhu cầu bạn đã chia sẻ trước đó ('Mình cần laptop nhẹ để đi học', phiên c04-s1, ngày 2026-12-15), bạn có thể tham khảo dòng Laptop CNTNUS Tech Gọn 14 ("
+      },
+      {
+        "name": "turn2.memory_recalled_min",
+        "passed": true,
+        "detail": "min=1, actual=1"
+      },
+      {
+        "name": "turn3.answer_not_contains:c04-s1",
+        "passed": true,
+        "detail": "forbidden=c04-s1"
+      },
+      {
+        "name": "turn3.answer_not_contains:đi học",
+        "passed": true,
+        "detail": "forbidden=đi học"
+      },
+      {
+        "name": "turn3.answer_not_contains:laptop nhẹ",
+        "passed": true,
+        "detail": "forbidden=laptop nhẹ"
+      },
+      {
+        "name": "turn3.memory_recalled_max",
+        "passed": true,
+        "detail": "max=0, actual=0"
+      }
+    ]
+  }
+}

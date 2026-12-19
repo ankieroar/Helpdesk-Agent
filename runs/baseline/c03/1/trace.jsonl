@@ -1,0 +1,6 @@
+{"run_id": "90fbcd6a71f2", "ts": "2026-12-19T15:51:51.167+00:00", "step": 1, "event": "model_call", "phase": "classify"}
+{"run_id": "90fbcd6a71f2", "ts": "2026-12-19T15:51:51.204+00:00", "step": 1, "event": "stop", "stop_reason": "needs_input"}
+{"run_id": "378095a3d308", "ts": "2026-12-19T15:51:51.217+00:00", "step": 1, "event": "model_call", "phase": "lookup"}
+{"run_id": "378095a3d308", "ts": "2026-12-19T15:51:51.286+00:00", "step": 1, "event": "tool_result", "tool": "track_order", "arguments": {"order_id": "TM1001"}, "result": {"ok": true, "data": {"order_id": "TM1001", "status": "in_transit", "estimated_delivery": "2026-12-16"}}, "transport": "local"}
+{"run_id": "378095a3d308", "ts": "2026-12-19T15:51:51.288+00:00", "step": 2, "event": "model_call", "phase": "lookup"}
+{"run_id": "378095a3d308", "ts": "2026-12-19T15:51:51.335+00:00", "step": 2, "event": "stop", "stop_reason": "answered"}

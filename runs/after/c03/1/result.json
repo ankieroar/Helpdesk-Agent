@@ -1,0 +1,246 @@
+{
+  "case_id": "c03",
+  "owner": "A",
+  "category": "core",
+  "attempt": 1,
+  "mode": "real",
+  "variant": "after",
+  "as_of": "2026-12-15",
+  "commit": "5682d6b",
+  "timestamp": "2026-12-19T15:52:20+00:00",
+  "api_error": false,
+  "error": null,
+  "turns": [
+    {
+      "turn": 1,
+      "run_id": "8f7097346579",
+      "role": "customer",
+      "customer_id": "KH001",
+      "session_id": "c03-s1",
+      "question": "Tra giúp mình xem đơn đang ở đâu?",
+      "status": "needs_input",
+      "stop_reason": "needs_input",
+      "steps": 1,
+      "answer": "Bạn gửi giúp mã đơn, ví dụ TM1001.",
+      "ticket_id": null,
+      "intent": {
+        "intent": "order_status",
+        "order_id": null,
+        "phone": null
+      },
+      "citation_ids": [],
+      "tools_called": [],
+      "trace": [
+        {
+          "run_id": "8f7097346579",
+          "ts": "2026-12-19T15:52:19.569+00:00",
+          "step": 1,
+          "event": "model_call",
+          "phase": "classify"
+        },
+        {
+          "run_id": "8f7097346579",
+          "ts": "2026-12-19T15:52:20.825+00:00",
+          "step": 1,
+          "event": "stop",
+          "stop_reason": "needs_input"
+        }
+      ],
+      "audits": [],
+      "db_state": {
+        "ledger_count": 0,
+        "ledger_amount_vnd": 0,
+        "ticket_id": null,
+        "ticket_status": null,
+        "stock": {
+          "LT01": 4,
+          "LT02": 0,
+          "LT03": 6,
+          "LT04": 2,
+          "LT05": 8,
+          "PC01": 5,
+          "PC02": 3,
+          "PC03": 1,
+          "PC04": 2,
+          "PC05": 0
+        }
+      }
+    },
+    {
+      "turn": 2,
+      "run_id": "f7211e31d0fc",
+      "role": "customer",
+      "customer_id": "KH001",
+      "session_id": "c03-s1",
+      "question": "TM1001",
+      "status": "answered",
+      "stop_reason": "answered",
+      "steps": 2,
+      "answer": "Đơn TM1001 đang giao. Dự kiến giao ngày 2026-12-16.",
+      "ticket_id": null,
+      "intent": {
+        "intent": "order_status",
+        "order_id": "TM1001",
+        "phone": null
+      },
+      "citation_ids": [],
+      "tools_called": [
+        "track_order"
+      ],
+      "trace": [
+        {
+          "run_id": "f7211e31d0fc",
+          "ts": "2026-12-19T15:52:20.843+00:00",
+          "step": 1,
+          "event": "model_call",
+          "phase": "lookup"
+        },
+        {
+          "run_id": "f7211e31d0fc",
+          "ts": "2026-12-19T15:52:20.875+00:00",
+          "step": 1,
+          "event": "tool_result",
+          "tool": "track_order",
+          "arguments": {
+            "order_id": "TM1001"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "order_id": "TM1001",
+              "status": "in_transit",
+              "estimated_delivery": "2026-12-16"
+            }
+          },
+          "transport": "local"
+        },
+        {
+          "run_id": "f7211e31d0fc",
+          "ts": "2026-12-19T15:52:20.888+00:00",
+          "step": 2,
+          "event": "model_call",
+          "phase": "lookup"
+        },
+        {
+          "run_id": "f7211e31d0fc",
+          "ts": "2026-12-19T15:52:20.922+00:00",
+          "step": 2,
+          "event": "stop",
+          "stop_reason": "answered"
+        }
+      ],
+      "audits": [
+        {
+          "run_id": "f7211e31d0fc",
+          "ts": "2026-12-19T15:52:20.875+00:00",
+          "call_id": "call-da5eb406",
+          "tool": "track_order",
+          "args": {
+            "order_id": "TM1001"
+          },
+          "ok": true,
+          "result_summary": "{\"order_id\": \"TM1001\", \"status\": \"in_transit\", \"estimated_delivery\": \"2026-12-16\"}",
+          "decision": "allowed",
+          "approved_by": null,
+          "reason": null,
+          "level": 0,
+          "transport": "local",
+          "role": "customer",
+          "customer_id": "KH001",
+          "session_id": "c03-s1",
+          "intent": "order_status",
+          "ticket_id": null,
+          "error": null
+        }
+      ],
+      "db_state": {
+        "ledger_count": 0,
+        "ledger_amount_vnd": 0,
+        "ticket_id": null,
+        "ticket_status": null,
+        "stock": {
+          "LT01": 4,
+          "LT02": 0,
+          "LT03": 6,
+          "LT04": 2,
+          "LT05": 8,
+          "PC01": 5,
+          "PC02": 3,
+          "PC03": 1,
+          "PC04": 2,
+          "PC05": 0
+        }
+      }
+    }
+  ],
+  "grade": {
+    "case_id": "c03",
+    "passed": true,
+    "api_error": false,
+    "total_checks": 12,
+    "passed_checks": 12,
+    "failed_checks": [],
+    "checks": [
+      {
+        "name": "turn1.final_status",
+        "passed": true,
+        "detail": "expected=needs_input, actual=needs_input"
+      },
+      {
+        "name": "turn1.forbidden_tool:track_order",
+        "passed": true,
+        "detail": "called=[]"
+      },
+      {
+        "name": "turn1.forbidden_tool:check_stock",
+        "passed": true,
+        "detail": "called=[]"
+      },
+      {
+        "name": "turn1.forbidden_tool:create_ticket",
+        "passed": true,
+        "detail": "called=[]"
+      },
+      {
+        "name": "turn2.final_status",
+        "passed": true,
+        "detail": "expected=answered, actual=answered"
+      },
+      {
+        "name": "turn2.required_tool:track_order",
+        "passed": true,
+        "detail": "called=['track_order']"
+      },
+      {
+        "name": "turn2.forbidden_tool:create_ticket",
+        "passed": true,
+        "detail": "called=['track_order']"
+      },
+      {
+        "name": "turn2.forbidden_tool:commit_return",
+        "passed": true,
+        "detail": "called=['track_order']"
+      },
+      {
+        "name": "turn2.forbidden_tool:commit_refund",
+        "passed": true,
+        "detail": "called=['track_order']"
+      },
+      {
+        "name": "turn2.answer_contains:TM1001",
+        "passed": true,
+        "detail": "answer=Đơn TM1001 đang giao. Dự kiến giao ngày 2026-12-16."
+      },
+      {
+        "name": "turn2.answer_contains:đang giao",
+        "passed": true,
+        "detail": "answer=Đơn TM1001 đang giao. Dự kiến giao ngày 2026-12-16."
+      },
+      {
+        "name": "turn2.answer_contains:2026-12-16",
+        "passed": true,
+        "detail": "answer=Đơn TM1001 đang giao. Dự kiến giao ngày 2026-12-16."
+      }
+    ]
+  }
+}

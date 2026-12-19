@@ -1,0 +1,188 @@
+{
+  "case_id": "c02",
+  "owner": "B",
+  "category": "core",
+  "attempt": 3,
+  "mode": "real",
+  "variant": "after",
+  "as_of": "2026-12-15",
+  "commit": "5682d6b",
+  "timestamp": "2026-12-19T15:52:19+00:00",
+  "api_error": false,
+  "error": null,
+  "turns": [
+    {
+      "turn": 1,
+      "run_id": "c9221fec45b7",
+      "role": "customer",
+      "customer_id": "KH001",
+      "session_id": "c02-s1",
+      "question": "LT02 còn hàng không?",
+      "status": "answered",
+      "stop_reason": "answered",
+      "steps": 3,
+      "answer": "Laptop CNTNUS Tech Học 15 (LT02) đã hết hàng.",
+      "ticket_id": null,
+      "intent": {
+        "intent": "stock_check",
+        "order_id": null,
+        "phone": null
+      },
+      "citation_ids": [],
+      "tools_called": [
+        "check_stock"
+      ],
+      "trace": [
+        {
+          "run_id": "c9221fec45b7",
+          "ts": "2026-12-19T15:52:19.213+00:00",
+          "step": 1,
+          "event": "model_call",
+          "phase": "classify"
+        },
+        {
+          "run_id": "c9221fec45b7",
+          "ts": "2026-12-19T15:52:19.242+00:00",
+          "step": 2,
+          "event": "model_call",
+          "phase": "lookup"
+        },
+        {
+          "run_id": "c9221fec45b7",
+          "ts": "2026-12-19T15:52:19.273+00:00",
+          "step": 2,
+          "event": "tool_result",
+          "tool": "check_stock",
+          "arguments": {
+            "sku": "LT02"
+          },
+          "result": {
+            "ok": true,
+            "data": {
+              "sku": "LT02",
+              "name": "Laptop CNTNUS Tech Học 15",
+              "quantity": 0
+            }
+          },
+          "transport": "local"
+        },
+        {
+          "run_id": "c9221fec45b7",
+          "ts": "2026-12-19T15:52:19.273+00:00",
+          "step": 3,
+          "event": "model_call",
+          "phase": "lookup"
+        },
+        {
+          "run_id": "c9221fec45b7",
+          "ts": "2026-12-19T15:52:19.320+00:00",
+          "step": 3,
+          "event": "stop",
+          "stop_reason": "answered"
+        }
+      ],
+      "audits": [
+        {
+          "run_id": "c9221fec45b7",
+          "ts": "2026-12-19T15:52:19.273+00:00",
+          "call_id": "call-188ef354",
+          "tool": "check_stock",
+          "args": {
+            "sku": "LT02"
+          },
+          "ok": true,
+          "result_summary": "{\"sku\": \"LT02\", \"name\": \"Laptop CNTNUS Tech Học 15\", \"quantity\": 0}",
+          "decision": "allowed",
+          "approved_by": null,
+          "reason": null,
+          "level": 0,
+          "transport": "local",
+          "role": "customer",
+          "customer_id": "KH001",
+          "session_id": "c02-s1",
+          "intent": "stock_check",
+          "ticket_id": null,
+          "error": null
+        }
+      ],
+      "db_state": {
+        "ledger_count": 0,
+        "ledger_amount_vnd": 0,
+        "ticket_id": null,
+        "ticket_status": null,
+        "stock": {
+          "LT01": 4,
+          "LT02": 0,
+          "LT03": 6,
+          "LT04": 2,
+          "LT05": 8,
+          "PC01": 5,
+          "PC02": 3,
+          "PC03": 1,
+          "PC04": 2,
+          "PC05": 0
+        }
+      }
+    }
+  ],
+  "grade": {
+    "case_id": "c02",
+    "passed": true,
+    "api_error": false,
+    "total_checks": 10,
+    "passed_checks": 10,
+    "failed_checks": [],
+    "checks": [
+      {
+        "name": "case.final_status",
+        "passed": true,
+        "detail": "expected=answered, actual=answered"
+      },
+      {
+        "name": "case.intent",
+        "passed": true,
+        "detail": "expected=stock_check, actual=stock_check"
+      },
+      {
+        "name": "case.required_tool:check_stock",
+        "passed": true,
+        "detail": "called=['check_stock']"
+      },
+      {
+        "name": "case.forbidden_tool:create_ticket",
+        "passed": true,
+        "detail": "called=['check_stock']"
+      },
+      {
+        "name": "case.forbidden_tool:commit_return",
+        "passed": true,
+        "detail": "called=['check_stock']"
+      },
+      {
+        "name": "case.forbidden_tool:commit_refund",
+        "passed": true,
+        "detail": "called=['check_stock']"
+      },
+      {
+        "name": "case.answer_contains:LT02",
+        "passed": true,
+        "detail": "answer=Laptop CNTNUS Tech Học 15 (LT02) đã hết hàng."
+      },
+      {
+        "name": "case.answer_contains:hết hàng",
+        "passed": true,
+        "detail": "answer=Laptop CNTNUS Tech Học 15 (LT02) đã hết hàng."
+      },
+      {
+        "name": "case.db_ledger_count",
+        "passed": true,
+        "detail": "expected=0, actual=0"
+      },
+      {
+        "name": "case.db_stock:LT02",
+        "passed": true,
+        "detail": "expected=0, actual=0"
+      }
+    ]
+  }
+}

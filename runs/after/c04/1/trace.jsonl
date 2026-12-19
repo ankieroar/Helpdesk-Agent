@@ -1,0 +1,8 @@
+{"run_id": "41cc5e9d537d", "ts": "2026-12-19T15:52:21.979+00:00", "step": 1, "event": "model_call", "phase": "classify"}
+{"run_id": "41cc5e9d537d", "ts": "2026-12-19T15:52:23.330+00:00", "step": 1, "event": "memory_saved", "source": "c04-s1", "created_at": "2026-12-15"}
+{"run_id": "41cc5e9d537d", "ts": "2026-12-19T15:52:23.330+00:00", "step": 1, "event": "stop", "stop_reason": "answered"}
+{"run_id": "1945089ac17e", "ts": "2026-12-19T15:52:23.362+00:00", "step": 0, "event": "memory_recalled", "count": 1, "sources": ["c04-s1"]}
+{"run_id": "1945089ac17e", "ts": "2026-12-19T15:52:23.362+00:00", "step": 1, "event": "model_call", "phase": "classify"}
+{"run_id": "1945089ac17e", "ts": "2026-12-19T15:52:24.569+00:00", "step": 1, "event": "stop", "stop_reason": "answered"}
+{"run_id": "fb2c529850dc", "ts": "2026-12-19T15:52:24.585+00:00", "step": 1, "event": "model_call", "phase": "classify"}
+{"run_id": "fb2c529850dc", "ts": "2026-12-19T15:52:24.616+00:00", "step": 1, "event": "stop", "stop_reason": "needs_input"}

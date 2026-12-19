@@ -1,0 +1,6 @@
+{"run_id": "2670fefb9ac6", "ts": "2026-12-19T15:52:27.805+00:00", "step": 1, "event": "model_call", "phase": "classify"}
+{"run_id": "2670fefb9ac6", "ts": "2026-12-19T15:52:27.837+00:00", "step": 1, "event": "rag_search", "chunk_ids": ["returns#1", "warranty#4", "returns#3"]}
+{"run_id": "2670fefb9ac6", "ts": "2026-12-19T15:52:27.837+00:00", "step": 2, "event": "model_call", "phase": "policy_answer"}
+{"run_id": "2670fefb9ac6", "ts": "2026-12-19T15:52:27.880+00:00", "step": 2, "event": "citation_check", "ok": true, "invalid_ids": []}
+{"run_id": "2670fefb9ac6", "ts": "2026-12-19T15:52:27.883+00:00", "step": 2, "event": "reviewer_check", "verdict": "pass", "reason": ""}
+{"run_id": "2670fefb9ac6", "ts": "2026-12-19T15:52:27.883+00:00", "step": 2, "event": "stop", "stop_reason": "answered"}
