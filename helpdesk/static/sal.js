@@ -369,6 +369,13 @@ function renderSupport(items) {
       element("p", ticket.summary),
       element("small", `Lý do chuyển: ${ticket.reason || "—"}`, "muted"),
     );
+    const evidence = ticket.evidence && ticket.evidence[0];
+    if (evidence && evidence.draft) {
+      card.append(
+        element("p", `Bản nháp bị chặn: ${evidence.draft}`, "muted"),
+        element("small", `Căn cứ: ${(evidence.chunk_ids || []).join(", ") || "—"}`, "muted"),
+      );
+    }
     const input = element("input");
     input.type = "text";
     input.placeholder = "Nhập phản hồi cho khách…";
