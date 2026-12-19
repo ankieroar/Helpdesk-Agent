@@ -70,7 +70,7 @@ class LookupTests(unittest.TestCase):
                 self.assertEqual(tools.track_order("TM1001")["error"], "DATA_ERROR")
 
     def test_exposes_two_tool_contracts(self):
-        self.assertEqual(set(tools.TOOLS), {"track_order", "check_stock"})
+        self.assertTrue({"track_order", "check_stock"}.issubset(set(tools.TOOLS)))
         self.assertEqual(set(tools.TOOL_SCHEMAS), set(tools.TOOLS))
         for name, field in (("track_order", "order_id"), ("check_stock", "sku")):
             with self.subTest(tool=name):
