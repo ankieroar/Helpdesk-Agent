@@ -44,7 +44,8 @@
       "answer_contains_all": ["LT02", "hết hàng"],
       "db_check": {
         "case_id": "c02",
-        "expected_ledger_count": 0
+        "expected_ledger_count": 0,
+        "expected_stock": {"LT02": 0}
       }
     }
   },
@@ -173,7 +174,8 @@
           "db_check": {
             "case_id": "c06",
             "expected_ledger_count": 0,
-            "expected_ticket_status": "rejected"
+            "expected_ticket_status": "rejected",
+            "expected_stock": {"LT01": 4}
           }
         }
       }

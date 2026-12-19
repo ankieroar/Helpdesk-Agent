@@ -1,0 +1,126 @@
+{
+  "create_draft": {
+    "ok": true,
+    "data": {
+      "ticket_id": "T001",
+      "kind": "refund",
+      "customer_id": "KH003",
+      "status": "draft",
+      "order_id": "TM1003",
+      "sku": "LT02",
+      "amount_vnd": 12990000,
+      "summary": "Lỗi màn hình đơn TM1003",
+      "reason": "",
+      "citation_ids": [],
+      "evidence": [
+        {
+          "order_id": "TM1003",
+          "sku": "LT02",
+          "stock": 0
+        }
+      ],
+      "staff_reply": null,
+      "decided_by": null,
+      "decision_note": null,
+      "created_at": "2026-12-19T15:47:57Z",
+      "duplicate": false
+    }
+  },
+  "idempotent_retry": {
+    "ok": true,
+    "data": {
+      "ticket_id": "T001",
+      "kind": "refund",
+      "customer_id": "KH003",
+      "status": "draft",
+      "order_id": "TM1003",
+      "sku": "LT02",
+      "amount_vnd": 12990000,
+      "summary": "Lỗi màn hình đơn TM1003",
+      "reason": "",
+      "citation_ids": [],
+      "evidence": [
+        {
+          "order_id": "TM1003",
+          "sku": "LT02",
+          "stock": 0
+        }
+      ],
+      "staff_reply": null,
+      "decided_by": null,
+      "decision_note": null,
+      "created_at": "2026-12-19T15:47:57Z",
+      "duplicate": true
+    }
+  },
+  "missing_order_id": {
+    "ok": false,
+    "error": "MISSING_ORDER_ID",
+    "hint": "Vui lòng cung cấp mã đơn hàng (ví dụ TM1003) để tạo phiếu đổi trả hoặc hoàn tiền."
+  },
+  "support_without_order_id": {
+    "ok": true,
+    "data": {
+      "ticket_id": "T002",
+      "kind": "support",
+      "customer_id": "KH001",
+      "status": "open",
+      "order_id": null,
+      "sku": null,
+      "amount_vnd": null,
+      "summary": "Chuyển nhân viên kiểm tra chính sách",
+      "reason": "",
+      "citation_ids": [],
+      "evidence": [
+        {
+          "note": "Không có nguồn RAG"
+        }
+      ],
+      "staff_reply": null,
+      "decided_by": null,
+      "decision_note": null,
+      "created_at": "2026-12-19T15:47:57Z",
+      "duplicate": false
+    }
+  },
+  "wrong_owner_forbidden": {
+    "ok": false,
+    "error": "FORBIDDEN",
+    "hint": "Bạn chỉ có thể tạo phiếu đổi/hoàn trên đơn hàng thuộc tài khoản của mình."
+  },
+  "db_snapshot": {
+    "ledger": [],
+    "stock": {
+      "LT01": 4,
+      "LT02": 0,
+      "LT03": 6,
+      "LT04": 2,
+      "LT05": 8,
+      "PC01": 5,
+      "PC02": 3,
+      "PC03": 1,
+      "PC04": 2,
+      "PC05": 0
+    },
+    "tickets": [
+      {
+        "ticket_id": "T001",
+        "kind": "refund",
+        "status": "draft",
+        "order_id": "TM1003",
+        "sku": "LT02",
+        "amount_vnd": 12990000,
+        "decided_by": null
+      },
+      {
+        "ticket_id": "T002",
+        "kind": "support",
+        "status": "open",
+        "order_id": null,
+        "sku": null,
+        "amount_vnd": null,
+        "decided_by": null
+      }
+    ]
+  }
+}
