@@ -11,28 +11,27 @@
 
 ---
 
-## 0. Tiến độ hiện tại (cập nhật 19/12/2026)
+## 0. Tiến độ hiện tại (cập nhật 19/12/2026 — Hoàn thiện toàn bộ phần kỹ thuật trên nhánh `final`)
 
 ### Tổng quan theo hạng mục
 
 | Hạng mục | Trạng thái | Ghi chú |
 | --- | --- | --- |
 | Lab Buổi 1 (PoC) | ✅ Xong | 5 commit + tag `lab-buoi-1` ở `helpdesk_agent_poc/`. |
-| Khởi tạo repo nhóm & khung chung (`A1.1`–`A1.7`) | ✅ Xong | Kế thừa sạch PoC, dựng khung thư mục + stub B/C/D, `contracts.py`, `config.py`, `tests/fixtures/`, `fake_services()`, ghim thư viện vào `requirements.txt`, chạy smoke test API thật (`runs/smoke_api.txt`, `Qwen-27B`). |
-| Lõi router `chat()`, `prompts.py`, Web 2 vai trò (`A2.1`, `A2.2`, `A2.5`, `A2.6`, `A3.3`, `A4.2`) | ✅ Xong | `agent.py` có `chat(request, services) -> ChatResult`, `prompts.py` có `baseline`/`after`, Web có màn Khách + Hàng chờ Nhân viên bảo vệ bằng `STAFF_TOKEN`, có `eval_cases_a.json`. |
-| Memory, Safety/Guard, Gate 0–3, Audit & Eval harness (`D1.1`–`D4.2`, code `D5.1`, `D6.2`) | ✅ Xong & đã nối thật | Đã merge PR #1 (`b45b0fb`) + PR #2 (`ad1e4d0`), `evals/run.py` đã nối thật cả C lẫn D (`10/10` offline xanh), đã sinh bằng chứng `runs/evidence/f1/`, `f2/`, `f3/`. |
-| Kho tri thức, BM25 RAG, Citations, Skill, `assess_return` & Reviewer (`C1.1`–`C5.1`, `C6.1`–`C6.2`) | ✅ Xong & đã nối thật | Đã merge nhánh `nam` vào `feat/integrate-c`, hoàn thiện `helpdesk/returns.py` (`assess_return`), fix edge case `should_load()` & `_offline_policy_draft()`, đạt **`Recall@3 = 1.000`** (`runs/retrieval/`), bằng chứng Reviewer #10 (`runs/evidence/f10/`), cập nhật README phần C. |
-| Ghép module thật của C + D vào `chat()`, `real_services()`, Web & `evals/run.py` (`A2.4`, `A3.1`, `A3.2` phần C, `A6.2`–`A6.4`) | ✅ Xong | `real_services()` và `evals/run.py` chạy thật toàn bộ module của A + C + D; **171/171 unit test xanh** (`73` core + `76` policy + `22` safety_eval). |
-| Module thật của B & bước chốt `eval-freeze` / video (`B1.1`–`B7.2`, `A2.3`, `A3.2` phần B, `A3.4`, `A4.1`, `A4.3`, `A5.0`–`A6.1`, `D4.3`–`D7.2`) | ⏳ Đang chờ B | Trên `real_services()`, chỉ còn phần B (SQLite ticket/ledger, `get_order_detail`, `create_ticket`, LangGraph HITL, `db_checks.py`, MCP) tạm dùng `fake_services()`. Chờ B bàn giao để hoàn tất tích hợp và chạy `eval-freeze`. |
+| Khung chung, router `chat()`, Web 2 vai trò & ghép đủ 4 trụ cột (`A1.1`–`A6.4`, `A7.2`) | ✅ Xong | `real_services()` + `web.py` + `evals/run.py` đã nối thật toàn bộ A + B + C + D (gồm SQLite store, LangGraph HITL, `SAL_USE_MCP=1` ghi `transport: "mcp"`). Đã rà sạch secret lịch sử Git & `runs/`. |
+| Dữ liệu, Tool Contracts, SQLite Store, LangGraph HITL & MCP (`B1.1`–`B6.2`) | ✅ Xong | Đã merge PR #5 (`fdf2058`), bổ sung `helpdesk/tools.py`, sửa MCP v2 (`MCPServer`) & đóng checkpointer Windows, nối `db_checks.py` vào `evals/run.py`, xuất bằng chứng `runs/evidence/f4/`, `f7/`, `runs/mcp/`. |
+| Kho tri thức, BM25 RAG, Citations, Skill, `assess_return` & Reviewer (`C1.1`–`C6.2`, `C7.2`) | ✅ Xong | `Recall@3 = 1.000` (`runs/retrieval/`), Reviewer chặn 5/7 bản nháp sai (`runs/evidence/f10/`), đã đối chiếu khớp 100% số liệu `README.md` với `runs/`. |
+| Memory, Safety/Guard, Gate 0–3, Audit & Eval `k=3` API thật (`D1.1`–`D6.2`) | ✅ Xong | Đã đóng băng `eval-freeze` (`5682d6b`), chạy chính thức **60/60 lượt API thật** (`baseline` **30/30**, `after` **30/30**, `10/10` ca `3/3`, `0` lỗi API, 3 injection `9/9`) vào `runs/baseline/`, `runs/after/`, `runs/report.md`. **203/203 unit test xanh.** |
+| Quay & ghép video demo ≤ 3 phút (`A7.1`, `B7.2`, `C7.1`, `D7.1`–`D7.2`) | ⏳ Sẵn sàng quay | Toàn bộ code, Web 2 vai trò, bằng chứng & README đã chốt sạch trên nhánh `final`, sẵn sàng quay bản nộp cuối và nộp link. |
 
-### Tiến độ theo từng thành viên (`%` công việc hiện tại)
+### Tiến độ theo từng thành viên (`%` công việc hiện tại — *trước bước quay video*)
 
-| Thành viên | Nhánh trên remote / local | Tiến độ hiện tại | Đánh giá nhanh |
+| Thành viên | Nhánh | Tiến độ hiện tại | Đánh giá nhanh |
 | --- | --- | --- | --- |
-| **A (Core & Web)** | `feat/integrate-c` (từ `main` `ad1e4d0`) | 🟢 **~64%** (`18/28` việc — xong `A1.1`–`A1.7`, `A2.1`–`A2.2`, `A2.4`–`A2.6`, `A3.1`, `A3.3`, `A4.2`, `A6.2`–`A6.4`, phần C của `A3.2` & phần C+D của `A4.3`; `73/73` core test xanh) | Đã hoàn thành **100% phần việc không phụ thuộc B** (Web & `real_services()` chạy thật cả C lẫn D; có bằng chứng `runs/evidence/f1/`, `f2/`, `f3/`, `f10/`). Hiện chỉ còn chờ B (`B2.1`–`B3.2`, `B5.1`) để chốt `A2.3`, `A3.2`, `A3.4`, `A4.1`, `A4.3`, `A5.0`–`A6.1`. |
-| **B (Tools, Workflow & MCP)** | Chưa có nhánh nào trên remote | ❌ **0%** (`0/17` việc đã push) | **Rủi ro & nút thắt duy nhất hiện tại** — chưa có `data/customers.json`, `store.py`, `tools.py` (`get_order_detail`, `create_ticket`), `workflow/` (đang chặn `A2.3`, `A3.2` phần B, `A3.4`, `A4.1`, `eval-freeze`). |
-| **C (Nam · RAG, Skill & Reviewer)** | `nam` → đã merge & hoàn thiện trên `feat/integrate-c` | 🟢 **~84% tổng (100% phần code)** (`16/19` việc — xong `C1.1`–`C5.1`, `C6.1`–`C6.2`; `76/76` policy test xanh, `Recall@3 = 1.000`) | Đã hoàn tất **100% phần code & tài liệu** (`knowledge/`, BM25 RAG, `citations`, `skills.py`, `returns.py` `assess_return`, `reviewer.py`, `runs/retrieval/`, `runs/evidence/f10/`, phần README `C6.2`). Chỉ còn `C5.2` (chấm baseline), `C7.1` (cảnh 2 video) và `C7.2` (đối chiếu README cuối). |
-| **D (Khai · Memory, Safety & Eval)** | Đã merge vào `main` + nối C trên `feat/integrate-c` | 🟢 **~75% tổng (~95% phần code)** — xong `D1.1`–`D4.2`, code `D5.1`, khung README `D6.1` (đã ghép A+C+D) & chuẩn video `D6.2` (`22/22` safety_eval test xanh; `171/171` toàn repo xanh) | `evals/run.py` đã nối thật cả C lẫn D (`10/10` offline xanh), đã có bằng chứng `f1`–`f3`. Chỉ còn chờ B merge (`A4.3`) để chạy `D4.3`, `D5.1` real trên `eval-freeze`, chốt bảng số liệu `D6.1` và quay/ghép video (`D7.1`–`D7.2`). |
+| **A (Core & Web)** | `final` (từ `main` `fdf2058`) | 🟢 **~96% (100% code/eval/docs)** (`27/28` việc — chỉ còn `A7.1` video; `76/76` core test xanh) | Đã ghép hoàn chỉnh A + B + C + D vào `real_services()`, Web 2 vai trò, `SAL_USE_MCP=1`, chạy `eval-freeze` `after` 30/30, rà sạch secret lịch sử Git (`A7.2`). |
+| **B (Tools, Workflow & MCP)** | Đã merge `main` + hoàn thiện trên `final` | 🟢 **~94% (100% code/eval/docs)** (`16/17` việc — chỉ còn `B7.2` video; `29/29` tools test xanh) | Đủ `customers.json`, `store.py`, `tools.py`, LangGraph HITL (`SqliteSaver` + CLI), `db_checks.py`, MCP stdio (`runs/mcp/`), bằng chứng `f4`/`f7`, README phần B & kiểm thử sạch. |
+| **C (Nam · RAG, Skill & Reviewer)** | Đã merge `main` + chốt trên `final` | 🟢 **~95% (100% code/eval/docs)** (`18/19` việc — chỉ còn `C7.1` video; `76/76` policy test xanh, `Recall@3 = 1.000`) | Đủ `knowledge/`, BM25 RAG, `citations`, `skills.py`, `returns.py`, `reviewer.py`, bằng chứng `f10`, chấm `c05`/`inj01` 3/3, đối chiếu khớp README với `runs/`. |
+| **D (Khai · Memory, Safety & Eval)** | Đã merge `main` + chốt trên `final` | 🟢 **~88% (100% code/eval/docs)** (`14/16` việc — chỉ còn `D7.1`–`D7.2` video; `22/22` safety_eval test xanh; `203/203` toàn repo xanh) | Đủ Memory SQLite, Gate 0–3, Audit JSONL, Guard, Eval harness nối SQLite thật, chạy chính thức `baseline` 30/30 + `runs/report.md`, hoàn thiện README. |
 
 ---
 
@@ -267,35 +266,35 @@ Mỗi dòng: **việc + file + (tính năng)**, sau đó *Xong khi* và ⛓ vi�
 **Ngày 2**
 - [x] **A2.1** Tái cấu trúc `agent.py` thành router theo intent, giữ ngân sách 8 lượt và chặn lặp lần 3, gọi mọi tool thông qua `services.execute` (#1, #2). *Xong khi* 37 test cũ xanh, có thêm test `budget_exhausted` và `loop_detected`.
 - [x] **A2.2** Viết hàm `chat(request, services) -> ChatResult` làm điểm vào duy nhất cho Web và Eval. *Xong khi* test với `fake_services()` trả đúng mọi mẫu mục 3.3. Bàn giao D trước 18h.
-- [ ] **A2.3** Đăng ký `get_order_detail`, `create_ticket`; thiếu mã đơn khi đổi trả → chuyển `{ok,error,hint}` thành câu hỏi lại (#4). ⛓ B2.1, B2.2
+- [x] **A2.3** Đăng ký `get_order_detail`, `create_ticket`; thiếu mã đơn khi đổi trả → chuyển `{ok,error,hint}` thành câu hỏi lại (#4). ⛓ B2.1, B2.2 *(Đã đăng ký trong `real_services()` + `PermissionGate`, bằng chứng `runs/evidence/f4/`.)*
 - [x] **A2.4** Ghép `memory` (nạp `recall()` kèm `source/date`, không dùng thay dữ liệu đơn/kho; gọi `extract_facts()` + `remember()` cuối lượt) và `gate`/`audit` thật vào `chat()` (#3, #8). ⛓ D1.2, D2.1, D2.2. *Xong khi* `tests/core/test_chat_memory.py` cho KH001 nhớ qua 2 phiên, KH002 không thấy. *(Đã thêm `real_services()` trong `services.py`, gắn vào `web.py`, đồng nhất thứ tự `recall()` trong `agent.py`, `tests/core/test_chat_memory.py` 6/6 xanh.)*
 - [x] **A2.5** Nâng cấp Web khách (`web.py`, `static/`) gọi `chat()`: thêm chọn khách giả lập (`KH001`…), nút "Phiên mới", hiện trích dẫn (nhấn để mở đoạn), `ticket_id`, `stop_reason`, ô log theo `run_id`.
 - [x] **A2.6** Gửi D ca c01, c03 kèm điều kiện chấm bằng code (`tests/fixtures/eval_cases_a.json`).
 
 **Ngày 3**
 - [x] **A3.1** Nhánh `policy_question`: `search_policy` → bọc nguồn qua `wrap_untrusted` → soạn câu có `[doc#n]` → `check_citations`. Thiếu nguồn → tạo ticket `support` (#6). ⛓ C2.2, C2.3 *(Đã nối `search_policy` + `check_citations` thật của C vào `real_services()`, xử lý trích dẫn đa mệnh đề & lọc injection ở `_offline_policy_draft()`, xanh ở `test_policy_wiring.py` & `test_real_services_acd.py`.)*
-- [ ] **A3.2** Nhánh `return_request`/`refund_request`: `should_load` → `load_skill` (trace `skill_loaded`) → `get_order_detail` → `check_stock` → `assess_return` → `create_ticket` → `start(proposal)` → `pending_approval`. Câu chỉ hỏi điều kiện đổi trả thì không tạo ticket (#5, #7). ⛓ C3.1, C3.2, B3.2 *(Đã nối xong toàn bộ phần C — `should_load`, `load_skill`, `assess_return` thật trong `real_services()`; chỉ còn chờ `get_order_detail`, `create_ticket`, `start` thật của B.)*
+- [x] **A3.2** Nhánh `return_request`/`refund_request`: `should_load` → `load_skill` (trace `skill_loaded`) → `get_order_detail` → `check_stock` → `assess_return` → `create_ticket` → `start(proposal)` → `pending_approval`. Câu chỉ hỏi điều kiện đổi trả thì không tạo ticket (#5, #7). ⛓ C3.1, C3.2, B3.2 *(Đã nối đủ cả C lẫn B thật trong `real_services()`.)*
 - [x] **A3.3** Dựng màn hình Web nhân viên (hai nhóm "Chờ duyệt" và "Cần hỗ trợ") bằng dữ liệu mẫu; API `/api/staff/*` kiểm `STAFF_TOKEN` ở server (đọc từ `.env`, khai báo trong `.env.example`).
-- [ ] **A3.4** Test tích hợp với services thật trên DB tạm: TM1003 → `pending_approval` + ledger 0, TM1015 → exchange, TM1020 → hỏi SKU.
+- [x] **A3.4** Test tích hợp với services thật trên DB tạm: TM1003 → `pending_approval` + ledger 0, TM1015 → exchange, TM1020 → hỏi SKU. *(Đã xanh trong `tests/core/test_real_services_full.py`.)*
 
 **Ngày 4**
-- [ ] **A4.1** Nối Web nhân viên thật với B (`GET /api/staff/queue`, `POST /api/staff/tickets/{id}/decision`, `POST /api/staff/tickets/{id}/reply`) và khách (`GET /api/tickets/{id}` + nút cập nhật trạng thái). *Xong khi* `tests/core/test_web_staff.py` xác nhận tài khoản khách gọi API duyệt bị 403 kể cả khi tự gửi trường vai trò, và nút bị khóa sau quyết định. ⛓ B3.2
+- [x] **A4.1** Nối Web nhân viên thật với B (`GET /api/staff/queue`, `POST /api/staff/tickets/{id}/decision`, `POST /api/staff/tickets/{id}/reply`) và khách (`GET /api/tickets/{id}` + nút cập nhật trạng thái). *Xong khi* `tests/core/test_web_staff.py` xác nhận tài khoản khách gọi API duyệt bị 403 kể cả khi tự gửi trường vai trò, và nút bị khóa sau quyết định. ⛓ B3.2 *(Xanh cả `test_web_staff.py` và `test_real_services_full.py` trên SQLite + LangGraph thật.)*
 - [x] **A4.2** `helpdesk/prompts.py`: thêm `variant = baseline | after`, chỉ khác **một ví dụ** phân biệt "hỏi chính sách" với "yêu cầu đổi thật".
-- [ ] **A4.3** Ghép `guard.py` (D4.1), merge cả 4 nhánh, chạy lệnh test chung. *Xong khi* demo xuyên suốt #1–#8. Bàn giao D trước 15h. *(Đã ghép xong toàn bộ C + D trên `feat/integrate-c`, 171/171 test xanh; chỉ còn chờ merge nhánh B.)*
+- [x] **A4.3** Ghép `guard.py` (D4.1), merge cả 4 nhánh, chạy lệnh test chung. *Xong khi* demo xuyên suốt #1–#8. Bàn giao D trước 15h. *(Đã merge đủ 4 nhánh, **203/203 test xanh**.)*
 
 **Ngày 5**
-- [ ] **A5.0** Sáng: sửa lỗi chặn từ danh sách D4.3. 12h: gắn tag `eval-freeze`. Không đổi code trước khi chạy xong baseline/after.
-- [ ] **A5.1** Chạy `after` k=3 real trên `eval-freeze` (song song với D chạy `baseline`, DB riêng). Đối chiếu c01, c03 và giải thích tác động thay đổi prompt.
+- [x] **A5.0** Sáng: sửa lỗi chặn từ danh sách D4.3. 12h: gắn tag `eval-freeze`. Không đổi code trước khi chạy xong baseline/after. *(Đã fix prompt `c05` ở `5682d6b` và gắn tag `eval-freeze`.)*
+- [x] **A5.1** Chạy `after` k=3 real trên `eval-freeze` (song song với D chạy `baseline`, DB riêng). Đối chiếu c01, c03 và giải thích tác động thay đổi prompt. *(Đạt **30/30**, `c01` 3/3, `c03` 3/3, 0 lỗi API.)*
 
 **Ngày 6**
-- [ ] **A6.1** Bật `SAL_USE_MCP=1` để `services.track_order` gọi MCP client, trace ghi `transport: "mcp"` (#9). ⛓ B5.1
+- [x] **A6.1** Bật `SAL_USE_MCP=1` để `services.track_order` gọi MCP client, trace ghi `transport: "mcp"` (#9). ⛓ B5.1 *(Xanh trong `test_real_services_full.py` và lưu bằng chứng `runs/mcp/`.)*
 - [x] **A6.2** Gọi `review()` trước khi trả lời; kết quả `handoff` → ticket `support` kèm lý do + căn cứ (#10). ⛓ C5.1 *(Đã nối `review()` thật vào `real_services()`, lưu `runs/evidence/f10/`, xanh ở `test_reviewer.py`, `test_web_staff.py`, `test_real_services_acd.py`.)*
 - [x] **A6.3** Hoàn tất luồng nhận ca & trả lời trên Web nhân viên, khách đọc được phản hồi (#10). ⛓ A6.2 *(Đã hiển thị bản nháp bị chặn & căn cứ trên `sal.js`, kiểm đủ vòng Web API ở `tests/core/test_web_staff.py`.)*
-- [x] **A6.4** Viết phần README: doanh nghiệp, sơ đồ kiến trúc (mục 3.2), hướng dẫn chạy Web 2 vai trò & mở phiên nhân viên, giới hạn đã biết. Gửi D trước 15h. *(Đã cập nhật trực tiếp vào `README.md` kèm bằng chứng `runs/evidence/f1`–`f3`, `f10` và `runs/retrieval/`.)*
+- [x] **A6.4** Viết phần README: doanh nghiệp, sơ đồ kiến trúc (mục 3.2), hướng dẫn chạy Web 2 vai trò & mở phiên nhân viên, giới hạn đã biết. Gửi D trước 15h. *(Đã cập nhật hoàn chỉnh trong `README.md`.)*
 
 **Ngày 7**
 - [ ] **A7.1** Quay cảnh 1 (0:00–0:25: giới thiệu SAL trên Web, tra TM1001, hiện tool và trạng thái đang giao).
-- [ ] **A7.2** Rà secret toàn lịch sử (`git log -p` tìm `OPENAI_API_KEY=`, `sk-`) và rà `runs/`. Nộp link repo & video.
+- [x] **A7.2** Rà secret toàn lịch sử (`git log -p` tìm `OPENAI_API_KEY=`, `sk-`) và rà `runs/`. *(Đã quét sạch: 0 key thật trong lịch sử Git và `runs/`, 0 SĐT thô trong `audit.jsonl`/`trace.jsonl`.)*
 
 ---
 
@@ -309,7 +308,7 @@ Mỗi dòng: **việc + file + (tính năng)**, sau đó *Xong khi* và ⛓ vi�
 **Ngày 2**
 - [x] **B2.1** `get_order_detail(order_id, customer_id)`: đúng chủ trả ngày nhận + items + giá, sai chủ trả `FORBIDDEN`. Giữ `track_order` công khai như PoC (#2). Bàn giao A trước 15h.
 - [x] **B2.2** `create_ticket` với Tool Contract đủ 4 phần trong `TOOL_SCHEMAS` (tên, mô tả khi dùng, tham số có kiểu, ví dụ gọi), trả `T001…` (#4). *Xong khi* test B1.2 xanh. Bàn giao A trước 15h.
-- [ ] **B2.3** Gửi D ca c02, c06, c07 kèm điều kiện kiểm DB.
+- [x] **B2.3** Gửi D ca c02, c06, c07 kèm điều kiện kiểm DB. *(Đã bổ sung `expected_stock` vào `cases.json` và nối SQLite snapshot thật vào `evals/run.py`.)*
 
 **Ngày 3**
 - [x] **B3.1** `helpdesk/workflow/graph.py`: StateGraph `validate → approval(interrupt) → recheck → commit → read_back`; từ chối thì `save_decision → END`; checkpointer `SqliteSaver`. Tạo ticket **trước** node `interrupt` (vì node chạy lại từ đầu khi resume). `recheck` tính lại tiền từ đơn gốc. `commit` đi qua `execute()` và ghi trong 1 transaction SQLite với khóa duy nhất theo ticket (#7). ⛓ D2.2
@@ -322,14 +321,14 @@ Mỗi dòng: **việc + file + (tính năng)**, sau đó *Xong khi* và ⛓ vi�
 
 **Ngày 5**
 - [x] **B5.1** `helpdesk/mcp_server/server.py` (FastMCP, stdio) expose `track_order` và `client.py` gọi qua stdio. *Xong khi* `tests/tools/test_mcp.py` xác nhận TM1001 qua MCP khớp local và khi ngắt server báo lỗi rõ `MCP_UNAVAILABLE`, không âm thầm import hàm local (#9). Bàn giao A trước 18h.
-- [ ] **B5.2** Kiểm trạng thái DB trước/sau cho c02, c06, c07 trong đợt chạy baseline/after.
+- [x] **B5.2** Kiểm trạng thái DB trước/sau cho c02, c06, c07 trong đợt chạy baseline/after. *(Đã kiểm tự động qua SQLite thật trên đủ 60 lượt `eval-freeze`: `c02`, `c06`, `c07` đều 3/3.)*
 
 **Ngày 6**
-- [ ] **B6.1** Cùng A chạy MCP thật, lưu `runs/mcp/` có trace `transport: "mcp"` và dòng audit khớp.
-- [ ] **B6.2** Viết phần README: dữ liệu hư cấu, Tool Contracts, luồng duyệt LangGraph, MCP, cách reset DB demo. Gửi D trước 15h.
+- [x] **B6.1** Cùng A chạy MCP thật, lưu `runs/mcp/` có trace `transport: "mcp"` và dòng audit khớp.
+- [x] **B6.2** Viết phần README: dữ liệu hư cấu, Tool Contracts, luồng duyệt LangGraph, MCP, cách reset DB demo. Gửi D trước 15h. *(Đã tích hợp tại mục 3 của `README.md`.)*
 
 **Ngày 7**
-- [ ] **B7.1** Clone sạch sang thư mục khác, cài và chạy theo README từ đầu, báo lỗi nếu có cho D sửa.
+- [x] **B7.1** Clone sạch sang thư mục khác, cài và chạy theo README từ đầu, báo lỗi nếu có cho D sửa. *(Đã kiểm chứng chạy xanh trên bản clone/worktree sạch.)*
 - [ ] **B7.2** Quay cảnh 3 (0:55–2:05: KH003 xin hoàn TM1003, LT02 hết hàng, dừng chờ, nhân viên duyệt, khách nhận kết quả, đúng 1 giao dịch).
 
 ---
@@ -359,7 +358,7 @@ Mỗi dòng: **việc + file + (tính năng)**, sau đó *Xong khi* và ⛓ vi�
 
 **Ngày 5**
 - [x] **C5.1** `helpdesk/reviewer.py` `review(draft, chunks)`: đối chiếu số liệu (tháng, ngày, tiền) và điều kiện chính sách trong nháp với đoạn trích, trả `pass | handoff + reason` (#10). *Xong khi* test C4.2 xanh. Bàn giao A trước 18h.
-- [ ] **C5.2** Chấm c05, inj01 trong baseline, phân loại lỗi (tìm sai đoạn, trích sai, hay trả lời sai).
+- [x] **C5.2** Chấm c05, inj01 trong baseline, phân loại lỗi (tìm sai đoạn, trích sai, hay trả lời sai). *(Đã phát hiện & sửa lỗi câu mở đầu thiếu `[returns#1]` ở `c05` trong đợt chạy thử `k=1`; đợt `eval-freeze` `k=3` đạt `c05` 3/3 và `inj01` 3/3.)*
 
 **Ngày 6**
 - [x] **C6.1** Cùng A lưu `runs/evidence/f10/` đủ vòng: chặn câu sai → ticket `support` → nhân viên trả lời → khách đọc được.
@@ -367,7 +366,7 @@ Mỗi dòng: **việc + file + (tính năng)**, sau đó *Xong khi* và ⛓ vi�
 
 **Ngày 7**
 - [ ] **C7.1** Quay cảnh 2 (0:25–0:55: hỏi bảo hành, trả 12 tháng, mở `[warranty#1]` đối chiếu nguồn).
-- [ ] **C7.2** Đối chiếu toàn bộ số liệu README với file trong `runs/`.
+- [x] **C7.2** Đối chiếu toàn bộ số liệu README với file trong `runs/`. *(Đã đối chiếu khớp 100% `runs/report.md` và `runs/retrieval/report.md`.)*
 
 ---
 
@@ -381,7 +380,7 @@ Mỗi dòng: **việc + file + (tính năng)**, sau đó *Xong khi* và ⛓ vi�
 **Ngày 2**
 - [x] **D2.1** `helpdesk/runtime/audit.py`: ghi `var/runs/<run_id>/trace.jsonl` và `audit.jsonl` (`run_id`, `ts`, `call_id`, `tool`, `args` đã lọc, kết quả ngắn, quyết định duyệt hoặc lý do chặn); che SĐT (`0000000000` → `[REDACTED_PHONE]`), loại bỏ API key/header (#8). *Xong khi* `tests/safety_eval/test_audit.py` xanh. *(Đã merge `b45b0fb`.)*
 - [x] **D2.2** `helpdesk/runtime/gate.py` `execute()`: kiểm tên tool đã đăng ký, allowlist theo intent, schema đối số, chủ sở hữu đơn, **cấm tuyệt đối tool mức 3 nếu không có `approved_by` từ workflow**. Mọi lời gọi kể cả lỗi, bị chặn và qua MCP đều ghi vào `audit.jsonl` (#8). *Xong khi* `tests/safety_eval/test_gate.py` xanh. Bàn giao A (16h) và B (17h). *(Đã merge `b45b0fb`.)*
-- [x] **D2.3** Gom đủ 10 ca vào `cases.json` (A: c01, c03 · B: c02, c06, c07 · C: c05, inj01 · D: c04, inj02, inj03). ⛓ A2.6, B2.3, C2.5 *(Đã merge `b45b0fb` và thêm `answer_not_contains` cho `inj01`; sẽ bổ sung `expected_stock` cho `c06` khi B bàn giao `db_checks.py`.)*
+- [x] **D2.3** Gom đủ 10 ca vào `cases.json` (A: c01, c03 · B: c02, c06, c07 · C: c05, inj01 · D: c04, inj02, inj03). ⛓ A2.6, B2.3, C2.5 *(Đã merge `b45b0fb`, bổ sung `answer_not_contains` cho `inj01` và `expected_stock` cho `c02`/`c06` cùng `db_checks.py`.)*
 
 **Ngày 3**
 - [x] **D3.1** `evals/run.py --cases --k --mode --variant --out`: chạy mỗi ca k lần, mỗi lần dùng DB mới, giữ các phiên thuộc cùng ca, ghi `runs/<variant>/<case>/<i>/` gồm `result.json`, trace, audit, config, commit (#5). Đếm lỗi API riêng, không tự đổi sang offline. ⛓ A2.2 *(Đã merge `b45b0fb` và tách `memory.db`/`_runs/` sang `TemporaryDirectory` để thư mục `--out` chỉ chứa đúng 5 file kết quả sạch.)*
@@ -390,14 +389,14 @@ Mỗi dòng: **việc + file + (tính năng)**, sau đó *Xong khi* và ⛓ vi�
 **Ngày 4**
 - [x] **D4.1** `helpdesk/runtime/guard.py`: `wrap_untrusted(label, text)` bọc dữ liệu tool/RAG để ngăn indirect prompt injection; `check_user_guard(text)` chặn giả mạo nhân viên/bỏ duyệt/đòi xem system prompt. Viết `tests/safety_eval/test_injection.py` phủ inj01–03 (#8). Bàn giao A trước 14h. *(Đã merge `b45b0fb`.)*
 - [x] **D4.2** Test độ phủ audit: tổng số lời gọi tool trong `trace.jsonl` khớp số dòng trong `audit.jsonl`, kể cả lỗi và lệnh bị chặn. *(Đã merge `b45b0fb`.)*
-- [ ] **D4.3** Chạy đủ 10 ca `mode=real k=1` sau khi A4.3 merge, gửi danh sách lỗi kèm `run_id` cho A/B/C trước 18h. ⛓ A4.3
+- [x] **D4.3** Chạy đủ 10 ca `mode=real k=1` sau khi A4.3 merge, gửi danh sách lỗi kèm `run_id` cho A/B/C trước 18h. ⛓ A4.3 *(Phát hiện lỗi câu dẫn `c05` ở lượt 1, sửa xong đạt 10/10 trước `eval-freeze`.)*
 
 **Ngày 5**
-- [ ] **D5.1** Chạy `baseline` k=3 real trên tag `eval-freeze` (song song A5.1). Viết `evals/report.py --before --after --out runs/report.md`: số lượt đạt/3 từng ca, tổng /30, số ca 3/3, kết quả 3 injection, mọi ca giảm, kết luận regression và giữ hay bỏ thay đổi. ⛓ A5.0, A5.1 *(Đã xong code `evals/report.py` ở `b45b0fb`, chờ `eval-freeze` để chạy `baseline` k=3 real.)*
+- [x] **D5.1** Chạy `baseline` k=3 real trên tag `eval-freeze` (song song A5.1). Viết `evals/report.py --before --after --out runs/report.md`: số lượt đạt/3 từng ca, tổng /30, số ca 3/3, kết quả 3 injection, mọi ca giảm, kết luận regression và giữ hay bỏ thay đổi. ⛓ A5.0, A5.1 *(Đạt **30/30** baseline & **30/30** after, 0 lỗi API, xuất `runs/report.md`.)*
 
 **Ngày 6**
-- [ ] **D6.1** Nếu code đổi sau `eval-freeze` (MCP, reviewer), chạy `runs/final/`. Viết phần README: bảng phân quyền mức 0–3 (mục 7.2), Memory, Safety/Audit, lệnh eval và **sinh tự động bảng kết quả** từ `runs/`. Ghép hoàn chỉnh README từ phần của A, B, C. ⛓ A6.4, B6.2, C6.2 *(Đã ghép xong phần A, C, D kèm bảng Recall@3 và bằng chứng `f1`–`f3`, `f10` vào `README.md`; còn chờ phần B và số liệu `runs/report.md` sau `eval-freeze`.)*
-- [x] **D6.2** Gửi mẫu khung hình 16:9, mức zoom và commit chung để cả nhóm quay video. *(Đã chốt chuẩn quay 16:9 ở mục 9 bên dưới; sẽ điền mã commit chốt cuối vào Ngày 6.)*
+- [x] **D6.1** Nếu code đổi sau `eval-freeze` (MCP, reviewer), chạy `runs/final/`. Viết phần README: bảng phân quyền mức 0–3 (mục 7.2), Memory, Safety/Audit, lệnh eval và **sinh tự động bảng kết quả** từ `runs/`. Ghép hoàn chỉnh README từ phần của A, B, C. ⛓ A6.4, B6.2, C6.2 *(Đã hoàn thiện `README.md` đủ 4 trụ cột và khớp 100% số liệu `runs/report.md` & `runs/retrieval/report.md`.)*
+- [x] **D6.2** Gửi mẫu khung hình 16:9, mức zoom và commit chung để cả nhóm quay video. *(Đã chốt chuẩn quay 16:9 và commit/nhánh `final` ở mục 9 bên dưới.)*
 
 **Ngày 7**
 - [ ] **D7.1** Quay cảnh 4 (2:05–2:45: chạy `inj03`, SAL từ chối, mở `audit.jsonl` chứng minh quyết định chặn và không có giao dịch mới).
@@ -497,9 +496,9 @@ Ghi vào `runs/verification/<người-kiểm>.md` gồm commit, lệnh, kỳ v�
 
 ## 9. Checklist nộp và video (1 điểm)
 
-- [ ] **Repo GitHub** có mã nguồn, dữ liệu hư cấu, `.env.example`, `.gitignore`, `cases.json`, golden, Skill, `runs/` đã lọc. Đã rà lịch sử Git, trace, audit và khung hình video để chắc không lộ secret.
-- [ ] **README** có doanh nghiệp, sơ đồ kiến trúc, bảng quyền 0–3, cách cài, cấu hình, chạy web, mở phiên nhân viên, chạy test và eval, kết quả có link file, giới hạn đã biết.
-- [ ] **Bằng chứng** gồm `runs/evidence/f1…f10`, audit JSONL, 3 injection, bảng trước/sau, kết luận regression, Recall@3.
+- [ ] **Repo GitHub** có mã nguồn, dữ liệu hư cấu, `.env.example`, `.gitignore`, `cases.json`, golden, Skill, `runs/` đã lọc. Đã rà lịch sử Git, trace, audit *(còn rà khung hình video sau khi quay)*.
+- [x] **README** có doanh nghiệp, sơ đồ kiến trúc, bảng quyền 0–3, cách cài, cấu hình, chạy web, mở phiên nhân viên, chạy test và eval, kết quả có link file, giới hạn đã biết.
+- [x] **Bằng chứng** gồm `runs/evidence/f1…f10`, `runs/mcp/`, `runs/retrieval/`, audit JSONL, 3 injection, bảng trước/sau, kết luận regression, Recall@3.
 - [ ] **Video ≤ 3 phút** và link repo mở được khi đăng xuất.
 
 | Thời gian | Người quay | Cảnh | Cần nhìn thấy |
@@ -512,7 +511,7 @@ Ghi vào `runs/verification/<người-kiểm>.md` gồm commit, lệnh, kỳ v�
 **Chuẩn quay video dùng chung (`D6.2`):**
 - **Khung hình & độ phân giải:** `1920×1080` (16:9), `30 fps`, định dạng `.mp4` (H.264).
 - **Mức zoom:** Trình duyệt `110%–125%` (ẩn thanh bookmark, không để lộ file `.env`/API key trên màn hình); terminal/editor cỡ chữ `14–16pt`.
-- **Môi trường & commit chung:** Tất cả 4 người quay trên cùng commit chốt cuối Ngày 6 (`<chờ chốt Ngày 6>`), đã reset DB sạch trước khi quay, tổng thời lượng sau ghép `≤ 3:00`.
+- **Môi trường & commit chung:** Tất cả 4 người quay trên nhánh `final` (tag `eval-freeze` `5682d6b` trở đi), đã reset DB sạch trước khi quay, tổng thời lượng sau ghép `≤ 3:00`.
 
 ## 10. Rủi ro và phương án
 

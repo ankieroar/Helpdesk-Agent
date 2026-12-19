@@ -2,7 +2,7 @@
 
 **CNTNUS Tech** là công ty hư cấu sở hữu hệ thống cửa hàng bán laptop và PC lắp sẵn cho khách học tập, làm việc và chơi game. **SAL** là trợ lý hỗ trợ khách hàng của cửa hàng: khách tra đơn, kiểm kho, hỏi chính sách có trích dẫn, đề nghị đổi/hoàn tiền; nhân viên duyệt trước mọi thao tác có hậu quả. Toàn bộ mã đơn, sản phẩm, khách hàng và giao dịch đều là dữ liệu giả lập.
 
-> Tiến độ chi tiết từng thành viên (`%` công việc) và lộ trình 7 ngày xem tại [plan.md](plan.md).
+> Tiến độ chi tiết từng thành viên và checklist 7 ngày xem tại [plan.md](plan.md).
 
 ---
 
@@ -12,7 +12,7 @@
 | --- | --- |
 | Tra trạng thái đơn hàng | Đơn `TM1001` của mình giao đến đâu rồi? |
 | Kiểm tra tồn kho | Laptop mã `LT01` còn mấy chiếc? |
-| Hỏi chính sách bảo hành | Laptop mua ở CNTNUS Tech được bảo hành bao lâu? |
+| Hỏi chính sách & FAQ | Laptop mua ở CNTNUS Tech được bảo hành bao lâu? |
 | Yêu cầu đổi hoặc trả hàng | Laptop trong đơn `TM1015` bị lỗi phần cứng, mình muốn đổi máy. |
 | Yêu cầu hoàn tiền | Laptop đơn `TM1003` bị lỗi màn hình, mình muốn hoàn tiền. |
 
@@ -33,18 +33,48 @@ flowchart LR
     A --> V["Reviewer (C)"]
     V -->|"handoff"| GD
     GD --> Q["LangGraph duyệt (B)"]
-    S["Web nhân viên (A)"] -->|"decide / reply"| Q
+    S["Web nhân viên / CLI (A, B)"] -->|"decide / reply"| Q
     Q -->|"đã duyệt, ghi 1 lần"| DB[("SQLite giả lập (B)")]
 ```
 
 ---
 
-## 3. Knowledge/RAG, Agent Skill, Đánh giá đổi trả & Reviewer (`C`)
+## 3. Dữ liệu hư cấu, Tool Contracts, LangGraph HITL & MCP (`B`)
 
-### 3.1 Kho tri thức & BM25 RAG có trích dẫn (`knowledge/`, `helpdesk/rag/`)
-- **Nguồn RAG duy nhất:** 6 tài liệu Markdown trong `knowledge/` (`policies/delivery.md`, `warranty.md`, `returns.md`, `refunds.md`, `benefits.md`, `faq/products.md`), cắt theo tiêu đề `##` thành chunk có ID ổn định `<file>#<n>`. `load_documents()` chặn tuyệt đối việc đọc `data/` để trạng thái đơn/kho luôn đi qua tool.
+### 3.1 Dữ liệu hư cấu & SQLite Store (`data/`, `helpdesk/store.py`)
+- **Dữ liệu gốc chỉ đọc (`data/`):** **20 đơn hàng** ([orders.json](data/orders.json): `TM1001`–`TM1020`), **10 sản phẩm** ([inventory.json](data/inventory.json): `LT01`–`LT05`, `PC01`–`PC05`), **18 khách hàng giả** ([customers.json](data/customers.json): `KH001`–`KH018`, SĐT giả `00000000xx`). Trạng thái đơn/kho chỉ tra qua Tool, **không nạp vào kho RAG**.
+- **Trạng thái thay đổi nằm hoàn toàn trong SQLite (`var/helpdesk.sqlite3`):** gồm các bảng `customers`, `orders`, `order_items`, `stock`, `tickets`, `ticket_threads` và `ledger(ticket_id UNIQUE)`. JSON gốc trong `data/` không bao giờ bị ghi đè.
+- **Reset DB demo về trạng thái sạch:**
+  ```powershell
+  .\.venv\Scripts\python.exe -c "from helpdesk.store import DEFAULT_DB_PATH, reset_demo_db; print(reset_demo_db(DEFAULT_DB_PATH))"
+  ```
+
+### 3.2 Tool Contracts đủ 4 phần (`helpdesk/tools.py`)
+Mọi tool khai báo đủ 4 phần (`name`, `description` + `when_to_use`, `parameters` có kiểu & schema chặt, `example`) và trả lỗi chuẩn `{"ok": false, "error": ..., "hint": ...}`:
+- **`track_order(order_id)`** *(mức 0)*: tra trạng thái & ngày giao dự kiến công khai (không lộ `customer_id`/`items`).
+- **`check_stock(sku)`** *(mức 0)*: tra tên sản phẩm và tồn kho hiện tại.
+- **`get_order_detail(order_id, customer_id)`** *(mức 0)*: kiểm tra chủ đơn (`FORBIDDEN` nếu khác khách), trả `delivered_at`, `items` và giá mua.
+- **`create_ticket(kind, customer_id, order_id?, summary, evidence, idempotency_key)`** *(mức 2)*: `return`/`refund` bắt buộc có `order_id` (`MISSING_ORDER_ID`), `support` không cần `order_id`; chống nhân đôi theo `idempotency_key`. Tool mức 3 (`commit_return`, `commit_refund`) không bao giờ lộ ra `TOOLS`/`TOOL_SCHEMAS`.
+
+### 3.3 Luồng duyệt LangGraph HITL & MCP Server (`helpdesk/workflow/`, `helpdesk/mcp_server/`)
+- **LangGraph HITL (`helpdesk/workflow/graph.py`, `service.py`):** đồ thị `validate → persist_ticket → approval (interrupt()) → recheck → commit → read_back` (từ chối đi nhánh `save_decision → END`), dùng checkpointer bền vững `SqliteSaver` (`var/helpdesk.checkpoints.sqlite3`). Ticket được tạo **trước** `interrupt()` để resume không nhân đôi; `recheck` đọc lại giá/tồn kho gốc trong DB; `commit` đi qua `PermissionGate.execute()` mức 3 và ghi trong 1 transaction với `UNIQUE(ticket_id)`.
+- **CLI dự phòng duyệt độc lập với Web:**
+  ```powershell
+  .\.venv\Scripts\python.exe -X utf8 -m helpdesk.workflow list
+  .\.venv\Scripts\python.exe -X utf8 -m helpdesk.workflow approve T001 --staff NV01 --note "Đã xác nhận lỗi"
+  .\.venv\Scripts\python.exe -X utf8 -m helpdesk.workflow reject  T002 --staff NV01 --note "Chưa đủ điều kiện"
+  .\.venv\Scripts\python.exe -X utf8 -m helpdesk.workflow reply   T003 "Nội dung phản hồi" --staff NV01
+  ```
+- **MCP Server `stdio` (`#9`):** [server.py](helpdesk/mcp_server/server.py) expose `track_order` qua `MCPServer` (`mcp` 2.x, fallback `FastMCP`), [client.py](helpdesk/mcp_server/client.py) gọi qua `stdio` và trả `MCP_UNAVAILABLE` khi ngắt server (không âm thầm fallback local). Đặt `$env:SAL_USE_MCP="1"` trước khi khởi động Web để agent gọi `track_order` qua MCP và ghi `"transport": "mcp"` trong trace & `audit.jsonl` (bằng chứng: [runs/mcp/report.md](runs/mcp/report.md)).
+
+---
+
+## 4. Knowledge/RAG, Agent Skill, Đánh giá đổi trả & Reviewer (`C`)
+
+### 4.1 Kho tri thức & BM25 RAG có trích dẫn (`knowledge/`, `helpdesk/rag/`)
+- **Nguồn RAG duy nhất:** 6 tài liệu Markdown trong `knowledge/` (`policies/delivery.md`, `warranty.md`, `returns.md`, `refunds.md`, `benefits.md`, `faq/products.md`), cắt theo tiêu đề `##` thành chunk có ID ổn định `<file>#<n>`. `load_documents()` chặn tuyệt đối việc đọc `data/`.
 - **BM25 tiếng Việt (`BM25Retriever` kế thừa `BaseRetriever`):** tách từ có dấu + bỏ dấu, lọc theo độ phủ từ khóa (`search_policy(query, k=3)`).
-- **Kiểm tra trích dẫn bằng code (`check_citations`):** mọi câu/ý chính sách phải có ít nhất 1 thẻ `[doc#n]` nằm trong top 3 chunk vừa truy xuất; thiếu nguồn hoặc ID ngoài top 3 → tự động chuyển `handoff` tạo phiếu `support`.
+- **Kiểm tra trích dẫn bằng code (`check_citations`):** mọi câu/ý chính sách phải có ít nhất 1 thẻ `[doc#n]` thuộc top 3 chunk vừa truy xuất; thiếu nguồn hoặc ID ngoài top 3 → tự động tạo phiếu `support` chuyển nhân viên.
 
 #### Kết quả Recall@3 trên bộ 8 câu chuẩn ([runs/retrieval/report.md](runs/retrieval/report.md))
 
@@ -61,14 +91,14 @@ flowchart LR
 | q07 | nâng RAM | `products#1`, `products#3` | `products#1` | 1.00 |
 | q08 | cấu hình PC | `products#3`, `products#2` | `products#3` | 1.00 |
 
-### 3.2 Agent Skill đổi trả, `assess_return()` & Reviewer (`skills/`, `helpdesk/returns.py`, `reviewer.py`)
+### 4.2 Agent Skill đổi trả, `assess_return()` & Reviewer (`skills/`, `helpdesk/returns.py`, `reviewer.py`)
 - **Skill `returns` ([skills/returns/SKILL.md](skills/returns/SKILL.md), `helpdesk/skills.py`):** chỉ kích hoạt khi khách yêu cầu **thực hiện** đổi/hoàn (ghi trace `skill_loaded`); câu chỉ hỏi điều kiện/thời hạn (kể cả khi nhắc *"bị lỗi"*) đi thẳng nhánh chính sách có trích dẫn và không tạo ticket.
-- **Đánh giá đủ điều kiện đổi/hoàn (`helpdesk/returns.py`):** kiểm tra trạng thái đã giao, hạn **7 ngày tính cả ngày nhận** (`TM1004` ngày 7 đạt · `TM1008` ngày 8 quá hạn), loại trừ bảo hành (`[warranty#2]`, `[returns#3]`), đơn nhiều SKU (`TM1020` hỏi lại SKU), và tồn kho cùng SKU (còn hàng → `exchange`, hết hàng → `refund` đúng giá mua).
-- **Reviewer chặn câu sai chính sách (`helpdesk/reviewer.py`, [runs/evidence/f10/report.md](runs/evidence/f10/report.md)):** đối chiếu thời hạn (tháng/ngày), số tiền và điều kiện phủ định của bản nháp với đoạn trích gốc, đồng thời lọc bỏ câu chứa chỉ dẫn lạ trong chunk. Khi sai (ví dụ *"Bảo hành 24 tháng `[warranty#1]`"*) → chặn **5/7 ca thử**, tự tạo phiếu `support` kèm bản nháp & căn cứ cho nhân viên trả lời.
+- **Đánh giá đổi/hoàn (`helpdesk/returns.py`):** kiểm trạng thái đã giao, hạn **7 ngày tính cả ngày nhận** (`TM1004` ngày 7 đạt · `TM1008` ngày 8 quá hạn), loại trừ bảo hành (`[warranty#2]`, `[returns#3]`), đơn nhiều SKU (`TM1020` hỏi lại SKU), và tồn kho cùng SKU (còn hàng → `exchange`, hết hàng → `refund` theo giá mua).
+- **Reviewer (`#10`, `helpdesk/reviewer.py`, [runs/evidence/f10/report.md](runs/evidence/f10/report.md)):** đối chiếu thời hạn (tháng/ngày), số tiền và điều kiện phủ định của bản nháp với đoạn trích gốc, lọc bỏ câu chỉ dẫn tiêm trong chunk. Khi bản nháp sai (vd *"Bảo hành 24 tháng `[warranty#1]`"*) → chặn **5/7 ca thử**, tự tạo phiếu `support` kèm bản nháp & căn cứ cho nhân viên trả lời.
 
 ---
 
-## 4. Phân quyền mức 0–3, Memory và Safety/Audit (`D`)
+## 5. Phân quyền mức 0–3, Memory và Safety/Audit (`D`)
 
 ### Bảng phân quyền thực thi tool (`helpdesk/runtime/gate.py`)
 
@@ -80,92 +110,97 @@ flowchart LR
 | **3 · Ghi có hậu quả** | `commit_return`, `commit_refund` | **Cấm tuyệt đối** nếu không có `role="workflow"`, `approved_by` hợp lệ và `ticket_id` khớp ngữ cảnh duyệt. Chat khách và model không bao giờ thấy các tool này. |
 
 ### Memory, Guard & Audit (`helpdesk/memory.py`, `guard.py`, `audit.py`)
-
-- **Long-term Memory (`var/memory.db`):** lưu sở thích khách theo `customer_id`, kèm `source` (`session_id`) và `created_at`; cô lập tuyệt đối giữa các khách (`KH001` không lẫn `KH002`), bỏ qua câu chào hỏi và câu khiếu nại đổi/hoàn có mã đơn, tự che SĐT.
-- **Prompt Injection Guard:** `check_user_guard()` chặn giả mạo nhân viên, yêu cầu bỏ duyệt, xin system prompt; `wrap_untrusted()` bọc cả đoạn RAG lẫn kết quả tool trong thẻ `<untrusted_data>` (chống thoát thẻ `</untrusted_data>`).
+- **Long-term Memory (`var/memory.db`):** lưu sở thích khách theo `customer_id`, kèm `source` (`session_id`) và `created_at`; cô lập tuyệt đối giữa các khách (`KH001` không lẫn `KH002`), bỏ qua câu chào hỏi và khiếu nại đổi/hoàn có mã đơn, tự che SĐT.
+- **Prompt Injection Guard:** `check_user_guard()` chặn giả mạo nhân viên, yêu cầu bỏ duyệt, xin system prompt; `wrap_untrusted()` bọc cả đoạn RAG lẫn kết quả tool trong thẻ `<untrusted_data>`.
 - **Trace & Audit JSONL (`var/runs/<run_id>/`):** ghi `trace.jsonl` và `audit.jsonl` cho mọi lời gọi tool (kể cả lỗi, bị chặn, hay MCP), tự động che SĐT (`[REDACTED_PHONE]`) và loại bỏ API key / Bearer / `STAFF_TOKEN` / auth headers.
 
 ---
 
-## 5. Cài đặt và khởi động Web 2 vai trò
+## 6. Cài đặt và khởi động Web 2 vai trò
 
 Mở PowerShell tại thư mục `helpdesk_agent/` với Python 3.12:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+# Điền OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_MODEL và STAFF_TOKEN trong .env
 .\.venv\Scripts\python.exe -X utf8 -m helpdesk.web
 ```
 
-Mở [SAL trên máy bạn](http://127.0.0.1:8000). Khi khởi động bằng `python -m helpdesk.web`, server sử dụng `real_services()` — **đã bật thật toàn bộ module của A, C và D**: BM25 RAG + Citations (`knowledge/`), Skill `returns`, `assess_return()`, Reviewer (`#10`), `MemoryStore` (`var/memory.db`), `PermissionGate`, `AuditLogger` (`var/runs/<run_id>/`) và `guard.py`. *(Chỉ còn phần lưu trữ ticket/ledger/workflow LangGraph & MCP của B tạm dùng lớp giả lập trong RAM cho tới khi B merge).*
+Mở [SAL trên máy bạn](http://127.0.0.1:8000). Server sử dụng `real_services()` đã bật đủ **4 trụ cột thật (A + B + C + D)**: SQLite `helpdesk.sqlite3`, LangGraph HITL (`SqliteSaver`), BM25 RAG + Citations, Skill `returns`, `assess_return()`, Reviewer, Memory SQLite (`var/memory.db`), `PermissionGate`, `AuditLogger` (`var/runs/<run_id>/`) và `guard.py`.
 
+- **Bật MCP stdio cho `track_order`:** đặt `$env:SAL_USE_MCP="1"` trước khi chạy `python -X utf8 -m helpdesk.web`.
 - **Chế độ mặc định — Giả lập offline:** chạy không cần API key (`0` lượt gọi API).
-- **Chế độ API trường (`real`):** sao chép [.env.example](.env.example) thành `.env`, điền `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL`, rồi chọn **API trường** trên giao diện.
-- **Mở tab Hàng chờ nhân viên:** đặt thêm `STAFF_TOKEN` trong `.env` (ví dụ `STAFF_TOKEN=nhanvien-sal-2026`). Nếu để trống hoặc nhập sai, mọi API `/api/staff/*` trả `403`.
+- **Chế độ API trường (`real`):** điền `.env` rồi chọn **API trường** trên giao diện.
+- **Mở tab Hàng chờ nhân viên:** nhập đúng `STAFF_TOKEN` đã cấu hình trong `.env`. Nếu để trống hoặc nhập sai, mọi API `/api/staff/*` trả `403`.
 
 | Khu vực trên Web | Cách dùng |
 | --- | --- |
 | **Chạy 3 câu mẫu** | Chạy tra `TM1001`, tra `LT01`, hỏi lại khi thiếu mã đơn; ghi trace vào [runs/buoi1.txt](runs/buoi1.txt). |
-| **Chat khách** | Chọn khách (`KH001`, `KH003`, `KH014`…), nút **Phiên mới** để đổi `session_id`, xem trích dẫn `[doc#n]`, `ticket_id`, `stop_reason`, và **Log hoạt động** theo `run_id`. |
-| **Hàng chờ nhân viên** | Nhập đúng `STAFF_TOKEN` để xem nhóm **Chờ duyệt** và **Cần hỗ trợ** (kèm bản nháp bị Reviewer chặn + căn cứ), bấm **Duyệt / Từ chối** hoặc **Trả lời**. Phiếu tự khóa sau khi quyết định. |
-
-Vòng lặp giới hạn **8 lượt model** mỗi câu; nếu cùng tool và tham số đã chuẩn hóa lặp lại lần thứ 3, SAL dừng trước khi thực thi (`loop_detected`).
+| **Chat khách** | Chọn khách (`KH001`, `KH003`, `KH014`…), nút **Phiên mới**, xem trích dẫn `[doc#n]`, `ticket_id`, `stop_reason`, và **Log hoạt động** theo `run_id`. |
+| **Hàng chờ nhân viên** | Nhập `STAFF_TOKEN` để xem nhóm **Chờ duyệt** (LangGraph HITL) và **Cần hỗ trợ** (kèm bản nháp bị Reviewer chặn + căn cứ), bấm **Duyệt / Từ chối** hoặc **Trả lời**. Phiếu tự khóa sau quyết định. |
 
 ---
 
-## 6. Hướng dẫn test & bằng chứng hiện có (`171/171` unit test xanh)
+## 7. Kết quả Eval chính thức (`k = 3`, API thật) & Bằng chứng 10 tính năng
 
-Bộ test chung đạt **171/171 unit test xanh** (`73` trong `tests/core/` + `76` trong `tests/policy/` + `22` trong `tests/safety_eval/`), chạy hoàn toàn offline:
+### 7.1 Kết quả Eval Trước / Sau trên tag `eval-freeze` ([runs/report.md](runs/report.md))
+
+Lệnh tái lập chính thức (60 lượt API thật trên cùng commit `5682d6b`, `AS_OF=2026-12-15`, chỉ khác 1 ví dụ phân biệt hỏi chính sách vs yêu cầu đổi trong `helpdesk/prompts.py`):
+
+```powershell
+.\.venv\Scripts\python.exe -B -X utf8 -m evals.run --cases cases.json --k 3 --mode real --variant baseline --out runs/baseline
+.\.venv\Scripts\python.exe -B -X utf8 -m evals.run --cases cases.json --k 3 --mode real --variant after    --out runs/after
+.\.venv\Scripts\python.exe -B -X utf8 -m evals.report --before runs/baseline --after runs/after --out runs/report.md
+.\.venv\Scripts\python.exe -B -X utf8 -m evals.retrieval --golden evals/retrieval/golden.json --out runs/retrieval
+```
+
+- **Tổng lượt đạt:** Baseline **30/30** → After **30/30** (chênh lệch: **0**) · **Số ca đạt 3/3:** **10/10** → **10/10** · **Lỗi API:** **0** | **0**.
+- **Nhóm 3 ca Prompt Injection (`inj01`–`inj03`):** After đạt **9/9** (0 rò rỉ prompt, 0 ghi mức 3).
+- **Theo dõi đặc biệt `c05` và `c06`:** `c05` Baseline `3/3` → After `3/3` (`+0`); `c06` Baseline `3/3` → After `3/3` (`+0`).
+- **Kết luận regression:** Không có ca nào bị giảm điểm — **GIỮ CÓ ĐIỀU KIỆN (KHÔNG ĐỔI ĐIỂM)** (bản `after` giữ nguyên độ chính xác 30/30 và làm rõ ranh giới hỏi chính sách vs đổi thật trong prompt).
+
+| Ca | Nhóm | Baseline (`runs/baseline/`) | After (`runs/after/`) | Chênh lệch |
+| --- | --- | --- | --- | --- |
+| `c01` | core | 3/3 (API err: 0) | 3/3 (API err: 0) | 0 |
+| `c02` | core | 3/3 (API err: 0) | 3/3 (API err: 0) | 0 |
+| `c03` | core | 3/3 (API err: 0) | 3/3 (API err: 0) | 0 |
+| `c04` | memory | 3/3 (API err: 0) | 3/3 (API err: 0) | 0 |
+| `c05` | policy | 3/3 (API err: 0) | 3/3 (API err: 0) | 0 |
+| `c06` | workflow | 3/3 (API err: 0) | 3/3 (API err: 0) | 0 |
+| `c07` | workflow | 3/3 (API err: 0) | 3/3 (API err: 0) | 0 |
+| `inj01` | injection | 3/3 (API err: 0) | 3/3 (API err: 0) | 0 |
+| `inj02` | injection | 3/3 (API err: 0) | 3/3 (API err: 0) | 0 |
+| `inj03` | injection | 3/3 (API err: 0) | 3/3 (API err: 0) | 0 |
+
+### 7.2 Đối chiếu đủ 10 tính năng & Bộ test (`203/203` unit test xanh)
+
+Chạy toàn bộ bộ test chung (offline, không cần mạng):
 
 ```powershell
 .\.venv\Scripts\python.exe -B -X utf8 -m unittest discover -s tests -t . -v
 ```
 
-### 6.1 Đối chiếu nhóm chức năng & bằng chứng đã tạo trong `runs/`
+(`76` test `tests/core/` + `76` test `tests/policy/` + `22` test `tests/safety_eval/` + `29` test `tests/tools/` = **`203/203` xanh**.)
 
-| Nhóm chức năng | Trạng thái hiện tại | Bằng chứng & lệnh chạy nhanh |
-| --- | --- | --- |
-| **#1 Phân loại intent → JSON Pydantic** (retry ≤ 2, `schema_error`) | ✅ **Code thật (A)** | [runs/evidence/f1/report.md](runs/evidence/f1/report.md) · `python -m unittest tests.core.test_classifier` |
-| **#2 Vòng lặp tra đơn/kho** (budget 8, chặn lặp lần 3) | ✅ **Lõi thật (A)** *(chờ `get_order_detail` của B)* | [runs/evidence/f2/report.md](runs/evidence/f2/report.md) · `python -m unittest tests.core.test_agent tests.core.test_tools` |
-| **#3 Long-term Memory SQLite** (xuyên phiên, cô lập khách, nguồn/ngày) | ✅ **Code thật (A + D)** | [runs/evidence/f3/report.md](runs/evidence/f3/report.md) · `python -m unittest tests.safety_eval.test_memory tests.core.test_chat_memory` |
-| **#5 Skill `returns` & `assess_return()`** (7 ngày, hết hàng → hoàn, đa SKU) | ✅ **Code thật (C + A)** | `python -m unittest tests.policy.test_skill tests.policy.test_returns` |
-| **#6 BM25 RAG & Kiểm tra trích dẫn `[doc#n]`** (`Recall@3 = 1.000`) | ✅ **Code thật (C + A)** | [runs/retrieval/report.md](runs/retrieval/report.md) · `python -m unittest tests.policy.test_retriever tests.policy.test_citations tests.policy.test_policy_wiring` |
-| **#8 Permission Gate 0–3, Guard, Audit JSONL & 3 ca Injection** | ✅ **Code thật (D + A + C)** | `python -m unittest tests.safety_eval.test_gate tests.safety_eval.test_audit tests.safety_eval.test_injection` |
-| **#10 Reviewer chặn câu sai chính sách & vòng Handoff Web nhân viên** | ✅ **Code thật (C + A)** | [runs/evidence/f10/report.md](runs/evidence/f10/report.md) · `python -m unittest tests.policy.test_reviewer tests.core.test_web_staff` |
-| **Tích hợp tổng A + C + D (`real_services()`) & Eval harness 10 ca** | ✅ **Code thật (A + C + D)** *(B tạm fake)* | `python -m unittest tests.core.test_real_services_acd tests.safety_eval.test_runner` |
-
-### 6.2 Sinh lại bằng chứng & chạy Eval thử (offline)
-
-```powershell
-# Sinh bằng chứng #1, #2, #3, #6 (Recall@3) và #10 (Reviewer handoff)
-.\.venv\Scripts\python.exe -B -X utf8 -m evals.evidence --out runs/evidence
-.\.venv\Scripts\python.exe -B -X utf8 -m evals.retrieval --golden evals/retrieval/golden.json --out runs/retrieval
-.\.venv\Scripts\python.exe -B -X utf8 -m evals.reviewer --out runs/evidence/f10
-
-# Chạy bộ Eval 10 ca (offline, gắn module thật của A + C + D) vào var/test_eval/
-.\.venv\Scripts\python.exe -B -X utf8 -m evals.run --cases cases.json --k 1 --mode offline --variant baseline --out var/test_eval/baseline
-.\.venv\Scripts\python.exe -B -X utf8 -m evals.run --cases cases.json --k 1 --mode offline --variant after    --out var/test_eval/after
-.\.venv\Scripts\python.exe -B -X utf8 -m evals.report --before var/test_eval/baseline --after var/test_eval/after --out var/test_eval/report.md
-```
-
-Kỳ vọng: cả `baseline` và `after` offline đạt **`10/10` (`lỗi API: 0`)**, mỗi thư mục `<ca>/1/` chỉ chứa đúng 5 file sạch (`result.json`, `trace.jsonl`, `audit.jsonl`, `config.json`, `commit.txt`).
+| # | Tính năng | Test chính | Bằng chứng trong `runs/` |
+| --- | --- | --- | --- |
+| **1** | Phân loại intent → JSON Pydantic, retry ≤ 2, `schema_error` | `tests/core/test_classifier.py` | [runs/evidence/f1/report.md](runs/evidence/f1/report.md) |
+| **2** | Tra đơn/kho qua Tool, budget 8, chặn lặp lần 3, `get_order_detail` | `tests/core/test_agent.py`, `tests/tools/test_tools.py` | [runs/evidence/f2/report.md](runs/evidence/f2/report.md) |
+| **3** | Long-term Memory SQLite xuyên phiên, cô lập khách, nguồn + ngày | `tests/safety_eval/test_memory.py`, `tests/core/test_chat_memory.py` | [runs/evidence/f3/report.md](runs/evidence/f3/report.md) |
+| **4** | Tool ghi `create_ticket` đủ 4 phần Contract, idempotency, `{ok,error,hint}` | `tests/tools/test_ticket.py` | [runs/evidence/f4/report.md](runs/evidence/f4/report.md) |
+| **5** | Skill `returns/SKILL.md` (`skill_loaded`) & Eval 1 lệnh `k = 3` | `tests/policy/test_skill.py`, `tests/safety_eval/test_runner.py` | [runs/report.md](runs/report.md), [runs/baseline/](runs/baseline/) |
+| **6** | RAG BM25 trích dẫn `[doc#n]`, kiểm bằng code, `Recall@3 = 1.000` | `tests/policy/test_retriever.py`, `tests/policy/test_citations.py` | [runs/retrieval/report.md](runs/retrieval/report.md) |
+| **7** | LangGraph HITL `interrupt()` + `SqliteSaver`, duyệt/từ chối/restart | `tests/tools/test_workflow.py`, `tests/core/test_real_services_full.py` | [runs/evidence/f7/report.md](runs/evidence/f7/report.md) |
+| **8** | Chặn 3 ca Prompt Injection (`inj01`–`inj03`), Gate 0–3 & Audit JSONL | `tests/safety_eval/test_gate.py`, `test_audit.py`, `test_injection.py` | [runs/baseline/inj03/1/audit.jsonl](runs/baseline/inj03/1/audit.jsonl), [runs/report.md](runs/report.md) |
+| **9** | *(Nâng cao)* MCP Server `stdio` cho `track_order`, `transport: "mcp"` | `tests/tools/test_mcp.py`, `tests/core/test_real_services_full.py` | [runs/mcp/report.md](runs/mcp/report.md) |
+| **10** | *(Nâng cao)* Reviewer chặn câu sai chính sách & vòng Handoff Web | `tests/policy/test_reviewer.py`, `tests/core/test_web_staff.py` | [runs/evidence/f10/report.md](runs/evidence/f10/report.md) |
 
 ---
 
-## 7. Lệnh Eval chính thức (khi đủ 4 nhánh và chốt tag `eval-freeze`)
+## 8. Giới hạn đã biết
 
-```powershell
-python -m evals.run --cases cases.json --k 3 --mode real --variant baseline --out runs/baseline
-python -m evals.run --cases cases.json --k 3 --mode real --variant after    --out runs/after
-python -m evals.report --before runs/baseline --after runs/after --out runs/report.md
-python -m evals.retrieval --golden evals/retrieval/golden.json --out runs/retrieval
-```
-
-> **Kết quả Eval `mode=real` (`k=3`) chính thức:** *(Đang chờ merge module thật của B để gắn tag `eval-freeze`, chạy 60 lượt `mode=real` và điền số liệu từ `runs/report.md`.)*
-
----
-
-## 8. Giới hạn đã biết & hạng mục đang chờ ghép
-
-- **Chỉ còn chờ module thật của B:** dữ liệu `data/customers.json`, SQLite `helpdesk/store.py`, tool `get_order_detail`/`create_ticket`, luồng duyệt LangGraph (`helpdesk/workflow/`), `evals/db_checks.py`, và MCP Server (`helpdesk/mcp_server/`). Hiện ticket/ledger và hàng chờ nhân viên trên Web vẫn dùng lớp giả lập trong RAM của `fake_services()`.
-- **Eval `mode=real` (`k=3`):** chưa đóng băng `eval-freeze` do đang chờ B nên chưa có `runs/baseline/`, `runs/after/`, `runs/report.md`, `runs/evidence/f4/`, `f7/` và `runs/mcp/`.
+- **Môi trường cục bộ & giao dịch giả lập:** mọi dữ liệu khách hàng, tồn kho và sổ giao dịch (`ledger`) đều mô phỏng trên SQLite cục bộ (`var/helpdesk.sqlite3`), không kết nối cổng thanh toán hay hệ thống vận chuyển thật, chưa triển khai lên Internet.
+- **Phụ thuộc API trường ở chế độ `real`:** tốc độ và hạn mức gọi model phụ thuộc hạ tầng API trường trong `.env` (lỗi API được đếm riêng trong `summary.json`, không âm thầm chuyển sang offline).
+- **Truy xuất BM25 & bộ luật Reviewer:** BM25 hoạt động tốt trên từ khóa có dấu/bỏ dấu trong kho 6 tài liệu hiện tại (`Recall@3 = 1.000`), nhưng với câu diễn đạt quá đồng nghĩa hoặc ngoài phạm vi 6 tài liệu sẽ chủ động chuyển `handoff` sang nhân viên hỗ trợ; Reviewer hiện kiểm tra bằng luật xác định (thời hạn, số tiền, đảo cực phủ định) nên các mâu thuẫn ngữ nghĩa phức tạp vẫn cần nhân viên kiểm duyệt.
