@@ -6,7 +6,6 @@
 >
 > [![Xem video demo SAL Helpdesk Agent (2:20)](https://img.youtube.com/vi/gTi3M98ij5w/maxresdefault.jpg)](https://youtu.be/gTi3M98ij5w)
 >
-> Tiến độ chi tiết từng thành viên và danh sách công việc xem tại [plan.md](plan.md).
 
 ---
 
